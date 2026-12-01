@@ -11,7 +11,7 @@
    Also re-checked every 10 min (10 nov) - a wall-mounted tablet that's never manually reloaded
    would otherwise keep running a stale, already-fixed bug indefinitely. */
 (function(){
-  const LUMEN_VERSION='2026-11-13b';
+  const LUMEN_VERSION='2026-12-02a';
   window.LUMEN_VERSION=LUMEN_VERSION;
   if(!/^https?:$/.test(location.protocol)) return;
   function check(){
@@ -278,19 +278,10 @@ textarea::placeholder{color:var(--mute)}
 @keyframes sweepu{0%{transform:translateY(var(--h,100vh));opacity:1}88%{opacity:1}100%{transform:translateY(0);opacity:0}}
 @keyframes cardin{from{opacity:0;transform:translateY(10px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
 
-/* holographic panel */
-.holo{position:relative;border:1px solid color-mix(in srgb,var(--laser) 40%,transparent);border-radius:4px;color:var(--ink);
-  background:
-    repeating-linear-gradient(0deg,color-mix(in srgb,var(--laser) 4%,transparent) 0 1px,transparent 1px 4px),
-    linear-gradient(180deg,color-mix(in srgb,var(--laser) 10%,transparent),color-mix(in srgb,var(--laser) 3%,transparent) 60%),
-    color-mix(in srgb,var(--void) 84%,transparent);
-  box-shadow:inset 0 0 22px color-mix(in srgb,var(--laser) 8%,transparent),0 0 22px color-mix(in srgb,var(--laser) 10%,transparent)}
-.holo::before{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:4px;
-  background:
-    linear-gradient(var(--laser),var(--laser)) left top/16px 2px no-repeat,linear-gradient(var(--laser),var(--laser)) left top/2px 16px no-repeat,
-    linear-gradient(var(--laser),var(--laser)) right top/16px 2px no-repeat,linear-gradient(var(--laser),var(--laser)) right top/2px 16px no-repeat,
-    linear-gradient(var(--laser),var(--laser)) left bottom/16px 2px no-repeat,linear-gradient(var(--laser),var(--laser)) left bottom/2px 16px no-repeat,
-    linear-gradient(var(--laser),var(--laser)) right bottom/16px 2px no-repeat,linear-gradient(var(--laser),var(--laser)) right bottom/2px 16px no-repeat}
+/* holographic panel - visual treatment now lives in the LUMEN CONSOLE SKIN
+   block below (.holo joined the shared beveled-glass selector group there,
+   2 dec), so this only keeps the layout-relevant bits. */
+.holo{position:relative;color:var(--ink)}
 .cardh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 8px}
 .cardh h3{margin:0;font-family:var(--display);font-weight:500;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cardh small{font-family:var(--mono);font-size:11px;color:var(--mute);white-space:nowrap}
@@ -691,6 +682,214 @@ button.cam:focus-visible{outline:2px solid var(--laser);outline-offset:3px}
 .tuin-chip b{font-weight:500;color:var(--ink);text-align:right}
 .tuin-chip b.armed{color:#ff3b46}
 
+
+/* ================= LUMEN CONSOLE SKIN (2026-12) =================
+   Beveled glass panels with glowing edges, radar, status ticker, icon row for the Pi,
+   larger chart cards and a grid backdrop. Layout stays the same; only the look changes. */
+:root{--glass:color-mix(in srgb,#0b2a38 62%,transparent);--glass2:color-mix(in srgb,#03090d 86%,transparent);--edge:color-mix(in srgb,var(--laser) 62%,transparent);--edge-dim:color-mix(in srgb,var(--laser) 22%,transparent)}
+.stage{background:
+  radial-gradient(ellipse 34% 46% at 50% 60%,color-mix(in srgb,var(--laser) 11%,transparent),transparent 72%),
+  linear-gradient(112deg,transparent 0 58%,color-mix(in srgb,var(--laser) 5%,transparent) 62%,transparent 66%,transparent 74%,color-mix(in srgb,var(--laser) 4%,transparent) 77%,transparent 80%),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--laser) 4%,transparent) 0 1px,transparent 1px 56px),
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--laser) 4%,transparent) 0 1px,transparent 1px 56px),
+  radial-gradient(ellipse at 50% 40%,#061a24,var(--void) 70%)}
+.stage::after{background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--laser) 3%,transparent) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse at 50% 45%,transparent 55%,color-mix(in srgb,var(--void) 85%,transparent) 100%)}
+.topline{position:absolute;z-index:1;left:0;right:0;top:31px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 2%,var(--edge-dim) 12%,var(--edge) 30%,transparent 36%,transparent 64%,var(--edge) 70%,var(--edge-dim) 88%,transparent 98%)}
+
+/* --- beveled glass panel: ::before = edge, ::after = glass ---
+   .holo joined this group (2 dec) so every tab (Bediening/Huis/Auto/CCTV/...)
+   gets the same panel look - card() builds a plain <section class="holo">,
+   so this one rule reaches every tab's content cards automatically. */
+.hud.tl,.chart,.home,.app[data-view=lumen] .pistat,.tabs,.ticker,.panelbtn,.holo{--cut:14px;border:0;background:none;isolation:isolate;border-radius:0}
+.chart{position:relative}
+:is(.hud.tl,.chart,.home,.app[data-view=lumen] .pistat,.tabs,.ticker,.panelbtn,.holo)::before,
+:is(.hud.tl,.chart,.home,.app[data-view=lumen] .pistat,.tabs,.ticker,.panelbtn,.holo)::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+:is(.hud.tl,.chart,.home,.app[data-view=lumen] .pistat,.ticker,.panelbtn,.holo)::before{inset:0;
+  background:linear-gradient(var(--ea,150deg),var(--e1,var(--edge)),var(--e2,var(--edge-dim)) 55%,var(--e3,var(--edge)));
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:is(.hud.tl,.chart,.home,.app[data-view=lumen] .pistat,.ticker,.panelbtn,.holo)::after{inset:1px;
+  background:var(--acc,none),linear-gradient(165deg,var(--glass),var(--glass2));
+  clip-path:polygon(calc(var(--cut) - .5px) 0,100% 0,100% calc(100% - var(--cut) + .5px),calc(100% - var(--cut) + .5px) 100%,0 100%,0 calc(var(--cut) - .5px))}
+.hud.tl,.chart,.home,.app[data-view=lumen] .pistat,.ticker,.holo{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--laser) 22%,transparent))}
+
+/* --- tabs: a wide frame with sloped ends --- */
+.tabs{top:10px;padding:7px 30px;gap:4px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--laser) 28%,transparent))}
+.tabs::before{inset:0;background:linear-gradient(90deg,var(--edge),var(--edge-dim) 30%,var(--edge-dim) 70%,var(--edge));clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,24px 100%)}
+.tabs::after{inset:1px;background:linear-gradient(180deg,var(--glass),var(--glass2));clip-path:polygon(0 0,100% 0,calc(100% - 23.4px) 100%,23.4px 100%)}
+.tabs button{font-size:14px;letter-spacing:.12em;border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tabs button[aria-selected=true]{color:#02141b;background:linear-gradient(180deg,color-mix(in srgb,var(--laser) 92%,#fff),color-mix(in srgb,var(--laser) 70%,#0a4a5a));
+  box-shadow:none;text-shadow:0 0 6px color-mix(in srgb,#fff 40%,transparent)}
+
+/* --- top left: system panel with radar --- */
+.hud.tl{--e1:var(--amber);--e2:var(--edge-dim);--e3:var(--edge);--ea:165deg;top:58px;left:20px;padding:16px 18px 16px 22px;grid-template-columns:auto 104px;column-gap:18px;row-gap:6px;
+  font-size:12.5px;letter-spacing:.1em;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.hud.tl>span{grid-column:1;white-space:nowrap}
+.hud.tl b{text-shadow:0 0 8px color-mix(in srgb,var(--laser) 55%,transparent)}
+.pbar{display:inline-block;vertical-align:middle;width:84px;height:5px;margin-left:10px;border-radius:3px;background:var(--edge-dim);overflow:hidden}
+.pbar em{display:block;height:100%;width:0;border-radius:3px;background:var(--laser);box-shadow:0 0 8px var(--laser);transition:width .4s}
+.radar{grid-column:2;grid-row:1/span 6;align-self:center;width:104px;height:104px;border-radius:50%;position:relative;
+  border:1px solid var(--edge-dim);background:
+    radial-gradient(circle,var(--laser) 0 3px,color-mix(in srgb,var(--laser) 40%,transparent) 4px,transparent 9px),
+    radial-gradient(circle,transparent 0 30%,var(--edge-dim) 30.5% 31.5%,transparent 32% 62%,var(--edge-dim) 62.5% 63.5%,transparent 64%),
+    linear-gradient(var(--edge-dim),var(--edge-dim)) center/1px 100% no-repeat,linear-gradient(var(--edge-dim),var(--edge-dim)) center/100% 1px no-repeat}
+.radar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,color-mix(in srgb,var(--laser) 38%,transparent),transparent 70deg)}
+@media (prefers-reduced-motion:no-preference){.radar i{animation:radar 4s linear infinite}}
+@keyframes radar{to{transform:rotate(1turn)}}
+.credit{top:240px;left:22px}
+
+/* --- bottom left: chart cards --- */
+.charts{left:20px;bottom:20px;width:min(330px,34%);gap:12px}
+.chart{padding:12px 16px 10px 20px;gap:4px}
+.chart[data-key=chSolar],.chart[data-key=chIn]{--acc:linear-gradient(var(--amber),var(--amber)) 0 18px/3px calc(100% - 36px) no-repeat}
+.chart[data-key=chBatt],.chart[data-key=chOut]{--acc:linear-gradient(var(--laser),var(--laser)) 0 18px/3px calc(100% - 36px) no-repeat}
+.ch-top{font-size:12px;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.ch-sub{color:var(--mute)}
+.ch-v b{font-size:32px;line-height:1.05;text-shadow:0 0 14px color-mix(in srgb,var(--laser) 35%,transparent)}
+.ch-v i{font-size:13px}
+.chart canvas{height:54px}
+@media (max-height:900px){.chart{padding:8px 14px 6px 18px}.ch-v b{font-size:24px}.chart canvas{height:38px}.charts{gap:8px}}
+
+/* --- top right: Pi icons + house status --- */
+.app[data-view=lumen] .pistat{--e1:var(--edge);--e2:var(--edge-dim);--e3:var(--amber);--ea:200deg;top:22px;right:20px;width:300px;box-sizing:border-box;padding:12px 16px 10px;
+  grid-template-columns:repeat(4,1fr);grid-template-rows:auto;column-gap:6px;font-size:11px}
+.app[data-view=lumen] .pi-h{display:none}
+.app[data-view=lumen] .pi-c{grid-template-columns:1fr;justify-items:center;row-gap:3px;text-align:center}
+.app[data-view=lumen] .pi-c::before{content:"";width:22px;height:22px;background:var(--c,var(--laser));filter:drop-shadow(0 0 5px var(--c,var(--laser)));
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.app[data-view=lumen] .pi-c span{color:color-mix(in srgb,var(--ink) 80%,transparent);letter-spacing:.1em}
+.app[data-view=lumen] .pi-c b{text-align:center;font-size:12.5px}
+.app[data-view=lumen] .pi-c i{width:80%}
+.pi-c[data-k=cpu]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2v2H7a3 3 0 0 0-3 3v2H2v2h2v2H2v2h2v2a3 3 0 0 0 3 3h2v2h2v-2h2v2h2v-2h2a3 3 0 0 0 3-3v-2h2v-2h-2v-2h2V9h-2V7a3 3 0 0 0-3-3h-2V2h-2v2h-2V2zm-2 4h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v6h6V9z'/%3E%3C/svg%3E")}
+.pi-c[data-k=temp]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a3 3 0 0 0-3 3v9.1a5 5 0 1 0 6 0V5a3 3 0 0 0-3-3zm0 2a1 1 0 0 1 1 1v10.1l.4.3a3 3 0 1 1-2.8 0l.4-.3V5a1 1 0 0 1 1-1zm-1 6v6.2a2 2 0 1 0 2 0V10z'/%3E%3C/svg%3E")}
+.pi-c[data-k=mem]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h18a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-1v2h-2v-2h-3v2h-2v-2H9v2H7v-2H6v2H4v-2H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1 2v6h16V8zm2 1h2v4H6zm4 0h2v4h-2zm4 0h2v4h-2z'/%3E%3C/svg%3E")}
+.pi-c[data-k=disk]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h12V4zm6 2a5 5 0 0 1 4.6 7l-3.2-1.8A1.5 1.5 0 1 0 12 13a1.5 1.5 0 0 0 .4 0l1.9 3.1A5 5 0 1 1 12 6z'/%3E%3C/svg%3E")}
+.app[data-view=lumen] .home{--e1:var(--edge);--e2:var(--edge-dim);--e3:var(--edge);top:22px;right:20px;width:300px;box-sizing:border-box;padding:14px 16px;font-size:12.5px}
+.stage:has(#piStat:not([hidden])) .home{top:128px}
+.app[data-view=lumen] .home-h{font-size:12px}
+.app[data-view=lumen] .home-h span{color:var(--laser);text-shadow:0 0 8px color-mix(in srgb,var(--laser) 50%,transparent)}
+.app[data-view=lumen] .home-h em{font-size:11.5px}
+
+/* --- bottom right: status ticker (the rebuild button sits at its end) --- */
+.ticker{position:absolute;z-index:3;right:20px;bottom:18px;display:flex;align-items:center;gap:12px;max-width:min(440px,40%);padding:10px 12px 10px 18px;
+  --e1:var(--amber);--e2:var(--edge-dim);--e3:var(--edge);--ea:90deg;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.tk-s{flex:none;width:30px;height:14px;background:repeating-linear-gradient(115deg,var(--amber) 0 4px,transparent 4px 8px);filter:drop-shadow(0 0 4px var(--amber))}
+#tickerTxt{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker .rebuild{position:static;flex:none;width:28px;height:28px;padding:0;font-size:0;display:grid;place-items:center;border:1px solid var(--edge-dim);background:transparent;color:var(--laser);border-radius:50%}
+.ticker .rebuild::before{content:"↻";font-size:16px;line-height:1}
+.ticker .rebuild:hover{border-color:var(--laser)}
+
+/* --- chat drawer handle and microphone --- */
+.panelbtn{--cut:10px;padding:16px 10px;color:var(--laser)}
+.panelbtn::before{background:linear-gradient(180deg,var(--edge),var(--edge-dim),var(--edge))}
+.micfab{width:74px;height:74px;border:1.5px solid var(--laser);background:radial-gradient(circle,color-mix(in srgb,var(--laser) 18%,transparent),color-mix(in srgb,var(--void) 80%,transparent) 70%);
+  box-shadow:0 0 18px color-mix(in srgb,var(--laser) 45%,transparent),inset 0 0 14px color-mix(in srgb,var(--laser) 30%,transparent),0 0 0 7px color-mix(in srgb,var(--laser) 9%,transparent)}
+.micfab svg{filter:drop-shadow(0 0 4px var(--laser))}
+
+/* --- narrow screens: keep the old positions, just the new look --- */
+@media (max-width:760px){
+  .hud.tl{grid-template-columns:auto;padding:10px 12px;font-size:11px}.radar,.topline{display:none}
+  .charts{width:220px}.ticker{display:none}.ticker .rebuild{display:none}
+  .app[data-view=lumen] .pistat{width:auto;left:50%;right:auto;transform:translateX(-50%);top:60px}
+  .app[data-view=lumen] .home{width:min(230px,46%);top:62px}
+}
+/* other screens: the panels of the Lumen screen are not shown there */
+.app:not([data-view=lumen]) .ticker,.app:not([data-view=lumen]) .topline{display:none}
+
+/* ================= LUMEN NEON STYLE (2026-12) =================
+   One look for every page, after the Lumen console screen: rounded neon-blue glass
+   cards, glowing pill buttons, icons on the tabs, a horizon glow and a footer bar.
+   Colours follow the laser colour (Weergave › kleur), mixed with a little blue. */
+:root{--neon:color-mix(in srgb,var(--laser) 62%,#2f7dff);--neon-soft:color-mix(in srgb,var(--neon) 38%,transparent);--neon-faint:color-mix(in srgb,var(--neon) 16%,transparent);
+  --card:linear-gradient(180deg,color-mix(in srgb,#10345c 55%,transparent),color-mix(in srgb,#040b16 88%,transparent));--ok:#33e07a}
+
+/* cards: rounded glass with a neon edge (replaces the bevel on content cards) */
+.holo{border:1px solid var(--neon-soft)!important;border-radius:14px!important;background:var(--card)!important;filter:none!important;isolation:isolate;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 10%,transparent) inset,0 0 22px color-mix(in srgb,var(--neon) 22%,transparent),inset 0 0 34px color-mix(in srgb,var(--neon) 9%,transparent)!important}
+.holo::before{content:"";position:absolute;inset:-1px;z-index:0;pointer-events:none;border-radius:14px;clip-path:none!important;
+  background:linear-gradient(90deg,transparent 6%,color-mix(in srgb,var(--neon) 90%,#fff) 30%,transparent 62%) top/100% 1.5px no-repeat!important;opacity:.9}
+.holo::after{content:none!important}
+.holo>*{position:relative}
+.cardh h3,.hp-sec,.ctl-sec,.m-st,.cctv-head h2{color:var(--ink);text-shadow:0 0 10px color-mix(in srgb,var(--neon) 55%,transparent)}
+.cardh h3{letter-spacing:.14em}
+
+/* buttons, chips, inputs */
+.floors button{font-family:var(--mono);letter-spacing:.08em}
+.chip,.hbtn,.floors button{border-radius:10px!important;border:1px solid var(--neon-soft)!important;background:color-mix(in srgb,#0a2342 55%,transparent)!important;color:var(--ink)!important;
+  box-shadow:inset 0 0 12px color-mix(in srgb,var(--neon) 10%,transparent);transition:box-shadow .2s,background .2s,border-color .2s}
+.chip:hover,.hbtn:hover,.floors button:hover{border-color:var(--neon)!important;box-shadow:0 0 12px color-mix(in srgb,var(--neon) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--neon) 18%,transparent)}
+.chip[aria-pressed=true],.hbtn.on,.hbtn.primary,.floors button[aria-pressed=true]{color:#fff!important;border-color:color-mix(in srgb,var(--neon) 80%,#fff)!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 85%,#fff 15%),color-mix(in srgb,var(--neon) 70%,#06307a))!important;
+  box-shadow:0 0 16px color-mix(in srgb,var(--neon) 60%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important;text-shadow:0 0 6px color-mix(in srgb,#fff 50%,transparent)}
+.hbtn.danger{color:#ff8a92!important;border-color:#7a2a30!important}
+.ctl-top,.m-top{gap:10px}
+.ctl-top .chip,.m-top .chip{min-height:44px;padding:8px 20px;font-size:12.5px;letter-spacing:.1em}
+input[type=text],input[type=search],input[type=number],input:not([type]),select,textarea,.row input.dt{border-radius:10px!important;border:1px solid var(--neon-soft)!important;
+  background:color-mix(in srgb,#020812 80%,transparent)!important;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--neon)!important;box-shadow:0 0 10px color-mix(in srgb,var(--neon) 40%,transparent)}
+input[type=range]{accent-color:var(--neon)}
+.row{border-top-color:color-mix(in srgb,var(--neon) 14%,transparent)}
+
+/* tabs: rounded active pill with an icon */
+.tabs button{display:inline-flex;align-items:center;gap:8px;border-radius:10px!important;clip-path:none!important}
+.tabs button[data-view]::before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.tabs button[aria-selected=true]{color:#fff!important;background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 85%,#fff 15%),color-mix(in srgb,var(--neon) 70%,#06307a))!important;
+  box-shadow:0 0 18px color-mix(in srgb,var(--neon) 65%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 50%,transparent)!important}
+.tabs button[data-view=lumen]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7v3a7 7 0 0 0 14 0V9a7 7 0 0 0-7-7zm-3 7.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 15h6a3 3 0 0 1-6 0zM5 20h14v2H5z'/%3E%3C/svg%3E")}
+.tabs button[data-view=huis]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 11h3v10h6v-6h2v6h6V11h3z'/%3E%3C/svg%3E")}
+.tabs button[data-view=auto]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.4a1 1 0 0 0-.9-.6H9.1a1 1 0 0 0-.9.6zM6.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm11 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'/%3E%3C/svg%3E")}
+.tabs button[data-view=bediening]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h10v2H4zm12-1h2v4h-2V8h-0zM4 11h4v2H4zm6-1h2v4h-2zm4 1h6v2h-6zM4 16h10v2H4zm12-1h2v4h-2zM18 6h2v2h-2zm0 10h2v2h-2z'/%3E%3C/svg%3E")}
+.tabs button[data-view=radio]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v10.6A4 4 0 1 0 14 17V7h5V3z'/%3E%3C/svg%3E")}
+.tabs button[data-view=cctv]::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7h11a2 2 0 0 1 2 2v1.5l5-3v9l-5-3V15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z'/%3E%3C/svg%3E")}
+.tabs button[data-view=weergave]::before{display:none}
+.app[data-view=lumen] .hud.tl,.app[data-view=lumen] .chart,.app[data-view=lumen] .home{--edge:color-mix(in srgb,var(--neon) 70%,transparent)}
+
+/* content pages: grid backdrop with a horizon glow, and a footer bar */
+.view:not(.wg){background:
+  radial-gradient(ellipse 55% 140px at 50% 100%,color-mix(in srgb,var(--neon) 26%,transparent),transparent 75%),
+  linear-gradient(118deg,transparent 0 62%,color-mix(in srgb,var(--neon) 6%,transparent) 66%,transparent 70%,transparent 78%,color-mix(in srgb,var(--neon) 5%,transparent) 81%,transparent 84%),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--neon) 4%,transparent) 0 1px,transparent 1px 56px),
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--neon) 4%,transparent) 0 1px,transparent 1px 56px),
+  radial-gradient(ellipse at 50% 30%,#061a2e,var(--void) 72%)!important}
+.app:not([data-view=lumen]) .pistat{border:1px solid var(--neon-soft);border-radius:10px;background:var(--card);box-shadow:0 0 14px color-mix(in srgb,var(--neon) 22%,transparent)}
+.horizon{position:absolute;z-index:6;left:0;right:0;bottom:0;height:120px;pointer-events:none;
+  background:none}
+.horizon::after{content:"";position:absolute;left:8%;right:8%;bottom:38px;height:1px;background:linear-gradient(90deg,transparent,var(--neon) 30%,color-mix(in srgb,var(--neon) 50%,#fff) 50%,var(--neon) 70%,transparent);box-shadow:0 0 12px var(--neon)}
+.pagefoot{position:absolute;z-index:7;left:0;right:0;bottom:0;padding:22px 24px 10px;background:linear-gradient(0deg,color-mix(in srgb,var(--void) 92%,transparent) 40%,transparent);display:flex;justify-content:space-between;align-items:center;pointer-events:none;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.pagefoot b{font-weight:500;color:var(--ink)}
+.pagefoot i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--ok);box-shadow:0 0 8px var(--ok);vertical-align:middle}
+.pagefoot i.off{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.app:is([data-view=lumen],[data-view=huis],[data-view=auto],[data-view=weergave]) :is(.horizon,.pagefoot){display:none}
+.view:not(#viewLumen){padding-bottom:40px}
+
+/* CCTV: rounded tiles, green live light, name on the picture */
+.cctv-head h2{font-size:28px;letter-spacing:.18em}
+.cam{border-radius:14px;padding:10px}
+.cam-scr{border-radius:10px!important;border-color:var(--neon-faint)!important}
+.cam-rec{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.cam.alert .cam-rec{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.cam-n{font-size:12.5px;color:var(--ink);padding:10px 4px 2px}
+.cam-n em{color:var(--ok);text-shadow:0 0 8px color-mix(in srgb,var(--ok) 60%,transparent)}
+.cam-n em::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7h11a2 2 0 0 1 2 2v1.5l5-3v9l-5-3V15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7h11a2 2 0 0 1 2 2v1.5l5-3v9l-5-3V15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Media: album art with a light wave, bigger tiles */
+.m-art{border-radius:12px!important;border:1px solid var(--neon-soft)!important;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--neon) 35%,transparent),transparent 65%),linear-gradient(180deg,#0b2a50,#030a16)!important}
+.m-now button,.m-pad button{border-radius:50%}
+.m-item,.m-app{border-radius:12px!important;border:1px solid var(--neon-soft)!important;background:var(--card)!important;box-shadow:inset 0 0 18px color-mix(in srgb,var(--neon) 10%,transparent)}
+.m-item:hover,.m-app:hover{border-color:var(--neon)!important;box-shadow:0 0 14px color-mix(in srgb,var(--neon) 40%,transparent)}
+.m-icon{color:var(--neon);filter:drop-shadow(0 0 6px var(--neon))}
+
+/* Auto panel: keep text off the edge */
+.hpanel .a-kv,.hpanel>.row,.hpanel .hp-empty,.hpanel .hp-sub{padding-left:14px;padding-right:14px}
+.app[data-view=auto] .hpanel{top:84px}
+
+/* microphone: big under the hologram, small in the corner on the other pages */
+.app:is([data-view=bediening],[data-view=radio],[data-view=cctv]) .micfab{left:auto;right:22px;bottom:46px;transform:none;width:54px;height:54px}
+.app:is([data-view=huis],[data-view=auto]) .micfab{width:58px;height:58px;bottom:28px}
 </style>
 
 </head>
@@ -699,13 +898,15 @@ button.cam:focus-visible{outline:2px solid var(--laser);outline-offset:3px}
   <section class="stage" id="stage" data-i18n-attr="aria-label:algemeen.laserprojectie;title:algemeen.sleep_hologram" aria-label="Laserprojectie van Lumen" title="Sleep om het hologram te draaien">
     <canvas id="c"></canvas>
     <div class="hud tl">
-      <span><span data-i18n="hud.projectie">Projectie</span> <b id="pct">0%</b></span>
+      <span><span data-i18n="hud.projectie">Projectie</span> <b id="pct">0%</b><i class="pbar" aria-hidden="true"><em id="pctBar"></em></i></span>
       <span><span data-i18n="hud.vlakken">Vlakken</span> <b id="lines">0</b></span>
       <span id="emInfo">λ 488 nm · 6 bronnen</span>
       <span><span data-i18n="hud.status">Status</span> <b id="state">Opbouw</b></span>
       <span><span data-i18n="hud.camera">Camera</span> <b id="camState">uit</b></span>
       <span><span data-i18n="hud.modus">Modus</span> <b id="modeState">normaal</b></span>
+      <div class="radar" aria-hidden="true"><i></i></div>
     </div>
+    <div class="topline" aria-hidden="true"></div>
     <div class="modelbar">
       <label for="modelPick" data-i18n="wg.model">Model</label>
       <select id="modelPick"></select>
@@ -780,7 +981,8 @@ button.cam:focus-visible{outline:2px solid var(--laser);outline-offset:3px}
       <div class="home-h"><span data-i18n="tab.huis">Huis</span><div class="home-r"><em id="homeClimate" hidden></em><em id="homeLamps" hidden></em><em id="homeMode" data-i18n="algemeen.verbinden">verbinden…</em></div></div>
       <ul id="devices"></ul>
     </div>
-    <button class="rebuild" id="rebuild" type="button" data-i18n="algemeen.opnieuw_projecteren">Opnieuw projecteren</button>
+    <div class="ticker" id="ticker"><span class="tk-s" aria-hidden="true"></span><b id="tickerTxt" aria-live="off"></b>
+    <button class="rebuild" id="rebuild" type="button" data-i18n="algemeen.opnieuw_projecteren">Opnieuw projecteren</button></div>
     <video class="camview" id="camView" muted playsinline hidden data-i18n-attr="aria-label:algemeen.camerabeeld" aria-label="Camerabeeld, alleen op dit apparaat"></video>
     <button class="startbtn" id="startBtn" type="button" hidden data-i18n="algemeen.tik_starten">Tik om Lumen te starten</button>
     <button class="panelbtn" id="panelBtn" type="button" aria-expanded="false" data-i18n-attr="aria-label:algemeen.chatpaneel_uitklappen" aria-label="Chatpaneel uitklappen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15 6l-6 6 6 6 1.4-1.4L11.8 12l4.6-4.6z"/></svg><span data-i18n="algemeen.chat">Chat</span></button>
@@ -801,6 +1003,8 @@ button.cam:focus-visible{outline:2px solid var(--laser);outline-offset:3px}
       <div class="pi-c" data-k="mem"><span>RAM</span><b>–</b><i></i></div>
       <div class="pi-c" data-k="disk"><span>SSD</span><b>–</b><i></i></div>
     </div>
+    <div class="horizon" aria-hidden="true"></div>
+    <div class="pagefoot" id="pageFoot" aria-hidden="true"><span id="pfL"></span><span id="pfR"></span></div>
     <div class="view huis" id="viewHuis" hidden>
       <canvas id="hc" data-i18n-attr="aria-label:huis.canvas_label" aria-label="3D-hologram van het huis. Sleep om te draaien, knijp om te zoomen, tik op een kamer."></canvas>
       <div class="hlabels" id="hLabels"></div>
@@ -994,8 +1198,8 @@ const GIRL_EYE_DIST = 0.4165;   // reference size the face animation was tuned o
 
 /* ---------- renderer ---------- */
 const stage = $('stage'), canvas = $('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-renderer.setClearColor(0x03070a, 1);
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setClearColor(0x03070a, 0);
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene();
@@ -1166,6 +1370,15 @@ const baseMat=new THREE.LineBasicMaterial({color:LASER,transparent:true,opacity:
 for (const r of [0.35,1.0,1.18]) scene.add(new THREE.LineLoop(loop(t=>new THREE.Vector3(r*Math.cos(t),BASE_Y,r*Math.sin(t)),96),baseMat));
 const tickPts=[]; for(let i=0;i<72;i++){const a=i/72*Math.PI*2, r1=1.04, r2=i%6?1.09:1.14; tickPts.push(new THREE.Vector3(r1*Math.cos(a),BASE_Y,r1*Math.sin(a)),new THREE.Vector3(r2*Math.cos(a),BASE_Y,r2*Math.sin(a)));}
 const ticks=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tickPts),baseMat); scene.add(ticks);
+// console look: extra glow rings on the base and a slow ring around the bust (same colour as the base)
+const glowMat=new THREE.LineBasicMaterial({transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false}); glowMat.color=baseMat.color;
+for (const r of [1.3,1.42,1.62]) scene.add(new THREE.LineLoop(loop(t=>new THREE.Vector3(r*Math.cos(t),BASE_Y+0.005,r*Math.sin(t)),128),glowMat));
+const orbitMat=new THREE.LineBasicMaterial({transparent:true,opacity:0.35,blending:THREE.AdditiveBlending,depthWrite:false}); orbitMat.color=baseMat.color;
+const orbit=new THREE.LineLoop(loop(t=>new THREE.Vector3(1.38*Math.cos(t),0,1.38*Math.sin(t)),160),orbitMat); orbit.position.y=-0.62; scene.add(orbit);
+{ const dc=document.createElement('canvas'); dc.width=dc.height=128; const dg=dc.getContext('2d'), rg=dg.createRadialGradient(64,64,0,64,64,64);
+  rg.addColorStop(0,'rgba(255,255,255,.55)'); rg.addColorStop(.5,'rgba(255,255,255,.18)'); rg.addColorStop(1,'rgba(255,255,255,0)'); dg.fillStyle=rg; dg.fillRect(0,0,128,128);
+  const discMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(dc),transparent:true,opacity:0.32,blending:THREE.AdditiveBlending,depthWrite:false}); discMat.color=baseMat.color;
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.9,64),discMat); disc.rotation.x=-Math.PI/2; disc.position.y=BASE_Y-0.01; scene.add(disc); }
 const emMat=new THREE.PointsMaterial({size:0.16,map:sprite,color:LASER,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
 const emPts=new THREE.Points(new THREE.BufferGeometry().setFromPoints(EM),emMat); scene.add(emPts);
 
@@ -3473,7 +3686,7 @@ async function history(ids){
   return {start, per, ids, vals:per[0].map((_,b)=>{ const vs=per.map(a=>a[b]).filter(v=>!isNaN(v)); return vs.length ? vs.reduce((a,c)=>a+c,0)/vs.length : NaN; })};
 }
 function makeTile(def){
-  const el=document.createElement('div'); el.className='chart';
+  const el=document.createElement('div'); el.className='chart'; el.dataset.key=def.key;
   const top=document.createElement('div'); top.className='ch-top';
   const t=document.createElement('span'); t.className='ch-t'; t.textContent=def.title;
   const sub=document.createElement('span'); sub.className='ch-sub';
@@ -3488,7 +3701,7 @@ function makeTile(def){
   return o;
 }
 function draw(o){
-  const cv=o.cv, dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth||200, Hh=46;
+  const cv=o.cv, dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth||200, Hh=cv.clientHeight||46;
   cv.width=W*dpr; cv.height=Hh*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,Hh);
   const cs=getComputedStyle(cv), laser=cs.getPropertyValue('--laser').trim()||'#46f0ff', line=cs.getPropertyValue('--line').trim()||'#123039';
   const v=o.data && o.data.vals; if(!v){ o.sub.textContent=o.summary; return; }
@@ -3510,7 +3723,7 @@ function draw(o){
   const fillPath=new Path2D(avgPath); fillPath.lineTo(x(last),Hh-4.5); fillPath.lineTo(x(first),Hh-4.5); fillPath.closePath();
   const grd=g.createLinearGradient(0,0,0,Hh); grd.addColorStop(0,laser+(multi?'30':'55')); grd.addColorStop(1,laser+'00');
   g.fillStyle=grd; g.fill(fillPath);
-  g.strokeStyle=laser; g.lineWidth=2; g.lineJoin='round'; g.stroke(avgPath);
+  g.save(); g.shadowColor=laser; g.shadowBlur=8; g.strokeStyle=laser; g.lineWidth=2; g.lineJoin='round'; g.stroke(avgPath); g.restore();
   const hi_i = o.hover>=0 && !isNaN(v[o.hover]) ? o.hover : last;
   if(o.hover>=0){ g.strokeStyle=laser+'88'; g.lineWidth=1; g.beginPath(); g.moveTo(x(hi_i),2); g.lineTo(x(hi_i),Hh-4); g.stroke(); }
   g.fillStyle=laser; g.beginPath(); g.arc(x(hi_i),y(v[hi_i]),3.5,0,Math.PI*2); g.fill();
@@ -5769,6 +5982,7 @@ function thumbs(){
 async function cctvOpen(){
   renderCctv(true); thumbs(); clearInterval(thumbT); thumbT = setInterval(thumbs, 2500);
   if (S.modus === 'deurbel' || S.modus === 'alarm') return;
+  const haState = id => api('/api/states/' + id).catch(() => null);
   const mc = await haState('input_text.lumen_cctv_gemarkeerd_camera');
   if (S.view !== 'cctv' || S.modus === 'deurbel' || S.modus === 'alarm') return;
   if (!mc || !mc.state || ['', 'unknown', 'unavailable'].includes(mc.state)) return;
@@ -7240,6 +7454,57 @@ window.addEventListener('lumen-config', () => { carOptions(); carVis(); if (A &&
 S.cars = () => CARS; S.carOpen = carOpen; S.carClose = carClose;
 })();
 
+})();
+</script>
+
+<script>
+/* console skin: projection bar and the status ticker */
+(function(){
+  const $=id=>document.getElementById(id), S=window.__lumen||{}, t=(k,d)=>{ try{ const v=S.t&&S.t(k); return v&&v!==k?v:d; }catch(e){ return d; } };
+  const pct=$('pct'), bar=$('pctBar');
+  if(pct&&bar){ const u=()=>{ bar.style.width=Math.max(0,Math.min(100,parseFloat(pct.textContent)||0))+'%'; }; new MutationObserver(u).observe(pct,{childList:true,characterData:true,subtree:true}); u(); }
+  const tk=$('tickerTxt'), st=$('state'), mode=$('modeState'), note=$('note'), mic=$('micFab'), mic2=$('mic');
+  if(!tk) return;
+  let msg='', msgUntil=0, lastNote='';
+  function upd(){
+    const n=note && !note.hidden ? note.textContent.trim() : '';
+    if(n && n!==lastNote){ msg=n; msgUntil=Date.now()+9000; }
+    lastNote=n;
+    const listening=[mic,mic2].some(b=>b && (b.getAttribute('aria-pressed')==='true' || b.classList.contains('on')));
+    let txt;
+    if(listening) txt=t('algemeen.luistert','Luistert')+'…';
+    else if(msg && Date.now()<msgUntil) txt=msg;
+    else txt=t('hud.status','Status')+': '+((st&&st.textContent)||'')+(mode&&mode.textContent&&!/^normaal$/i.test(mode.textContent)?' · '+mode.textContent:'');
+    if(tk.textContent!==txt){ tk.textContent=txt; tk.title=txt; }
+  }
+  const mo=new MutationObserver(upd);
+  [st,mode,note,mic,mic2].forEach(n=>n&&mo.observe(n,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-pressed','class']}));
+  setInterval(upd,2000); upd();
+})();
+</script>
+
+<script>
+/* neon style: footer bar on the content pages (connection, what this page shows, version) */
+(function(){
+  const $=id=>document.getElementById(id), app=document.querySelector('.app'), S=window.__lumen||{};
+  const t=(k,d)=>{ try{ const v=S.t&&S.t(k); return v&&v!==k?v:d; }catch(e){ return d; } };
+  const ver=(document.documentElement.innerHTML.match(/LUMEN_VERSION='([^']+)'/)||[])[1]||'';
+  function summary(v){
+    const q=sel=>document.querySelectorAll(sel);
+    if(v==='cctv'){ const n=q('#cctvGrid .cam').length; return 'CCTV · '+n+' '+(n===1?'camera':'camera’s'); }
+    if(v==='radio'){ const np=document.querySelector('.m-now h2, .m-np b, .m-np'); const txt=np?np.textContent.trim().split('\n')[0]:''; return t('tab.media','Media')+(txt?' · '+txt.slice(0,60):''); }
+    if(v==='auto'){ const h=document.querySelector('#aPanel .cardh h3, #aPanel h3'); return t('tab.auto','Auto')+(h?' · '+h.textContent.trim():''); }
+    if(v==='bediening'){ const c=document.querySelector('.ctl-top .chip[aria-pressed=true]'); return t('tab.bediening','Bediening')+(c?' · '+c.textContent.trim():''); }
+    const b=document.querySelector('#tabs button[aria-selected=true]'); return b?b.textContent.trim():'';
+  }
+  function upd(){
+    const v=app.dataset.view||'lumen'; if(v==='lumen') return;
+    const live=!!document.querySelector('.home-h em, #home')&&!/offline|geen verbinding|fout/i.test((document.querySelector('.home-h em')||{}).textContent||'');
+    $('pfL').innerHTML=''; const i=document.createElement('i'); if(!live) i.className='off'; $('pfL').append(i, document.createTextNode(summary(v)));
+    $('pfR').innerHTML=''; const dot=document.createElement('i'); if(!live) dot.className='off'; const b=document.createElement('b'); b.textContent='LUMEN'; $('pfR').append(dot,b,document.createTextNode(ver?'  '+ver:''));
+  }
+  new MutationObserver(upd).observe(app,{attributes:true,attributeFilter:['data-view']});
+  setInterval(upd,3000); setTimeout(upd,1500);
 })();
 </script>
 </body>
