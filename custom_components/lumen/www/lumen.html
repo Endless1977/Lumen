@@ -13,7 +13,7 @@
    Also re-checked every 10 min (10 nov) - a wall-mounted tablet that's never manually reloaded
    would otherwise keep running a stale, already-fixed bug indefinitely. */
 (function(){
-  const LUMEN_VERSION='2026-12-02b';
+  const LUMEN_VERSION='2026-12-02c';
   window.LUMEN_VERSION=LUMEN_VERSION;
   if(!/^https?:$/.test(location.protocol)) return;
   function check(){
@@ -913,6 +913,53 @@ input[type=range]{accent-color:var(--neon)}
 /* microphone: big under the hologram, small in the corner on the other pages */
 .app:is([data-view=bediening],[data-view=radio],[data-view=cctv]) .micfab{left:auto;right:22px;bottom:46px;transform:none;width:54px;height:54px}
 .app:is([data-view=huis],[data-view=auto]) .micfab{width:58px;height:58px;bottom:28px}
+
+/* ================= LUMEN UPGRADES (2026-12) ================= */
+/* 1. state accents */
+.chart[data-live=on]{--acc:linear-gradient(var(--amber),var(--amber)) 0 14px/3px calc(100% - 28px) no-repeat}
+.chart[data-live=on] .ch-v b{color:color-mix(in srgb,var(--amber) 55%,var(--ink));text-shadow:0 0 16px color-mix(in srgb,var(--amber) 55%,transparent)}
+.chart[data-trend] .ch-t::after{margin-left:8px;font-size:11px;letter-spacing:.06em}
+.chart[data-key=chBatt][data-trend=up] .ch-t::after{content:"▲ laadt";color:var(--ok,#33e07a)}
+.chart[data-key=chBatt][data-trend=down] .ch-t::after{content:"▼ levert";color:var(--amber)}
+.chart[data-key=chBatt][data-trend=up]{--acc:repeating-linear-gradient(180deg,var(--ok,#33e07a) 0 8px,transparent 8px 14px) 0 14px/3px calc(100% - 28px) no-repeat}
+@media (prefers-reduced-motion:no-preference){
+  .chart[data-key=chBatt][data-trend=up]::after{animation:chg 1.2s linear infinite}
+  html[data-alert] :is(.holo,.home,.chart,.hud.tl,.app[data-view=lumen] .pistat,.ticker){animation:alertpulse 1.6s ease-in-out infinite}
+}
+@keyframes chg{to{background-position:0 28px,0 0}}
+@keyframes alertpulse{50%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--laser) 70%,transparent)) brightness(1.15)}}
+.home .row.on,.home li.on{color:var(--ink)}
+/* 2. sheen over a panel when something changes */
+.sheen{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;
+  clip-path:polygon(var(--cut,0) 0,100% 0,100% calc(100% - var(--cut,0)),calc(100% - var(--cut,0)) 100%,0 100%,0 var(--cut,0))}
+.sheen::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;transform:translateX(-120%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--laser) 30%,transparent) 45%,color-mix(in srgb,#fff 35%,transparent) 50%,color-mix(in srgb,var(--laser) 30%,transparent) 55%,transparent);
+  animation:sheen .9s ease-out forwards}
+@keyframes sheen{to{transform:translateX(330%) skewX(-18deg)}}
+/* 3. live dot on the charts */
+.ch-dot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--laser);pointer-events:none;box-shadow:0 0 8px var(--laser)}
+.ch-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--laser);opacity:0}
+@media (prefers-reduced-motion:no-preference){.ch-dot::after{animation:dotping 2.4s ease-out infinite}}
+@keyframes dotping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+/* 4. CCTV emblem */
+.cctv-head{display:flex;align-items:center;gap:16px}
+.cctv-emb{flex:none;width:76px;height:76px;color:var(--laser);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--laser) 55%,transparent))}
+.cctv-emb .rg{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.35;transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){.cctv-emb.alert .rg{animation:ring 1.8s ease-out infinite}.cctv-emb.alert .rg:nth-of-type(2){animation-delay:.6s}.cctv-emb.alert .rg:nth-of-type(3){animation-delay:1.2s}}
+.cctv-emb.alert{color:var(--amber)}
+@keyframes ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+/* 5. hologram of the own house on CCTV */
+#viewCctv>*:not(.cctv-house){position:relative;z-index:1}
+.cctv-house{position:absolute;z-index:0;right:96px;bottom:34px;width:min(520px,34vw);opacity:.75;pointer-events:none;
+  -webkit-mask:linear-gradient(0deg,transparent,#000 22%);mask:linear-gradient(0deg,transparent,#000 22%)}
+/* 6. microphone ring only moves while active */
+.micfab::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1.5px solid var(--laser);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.micfab.on::after,.micfab[aria-pressed=true]::after{animation:micring 1.6s ease-out infinite}}
+@keyframes micring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+/* 7. power save: no glow, blur or animation when the tablet struggles */
+html.lumen-lite *,html.lumen-lite *::before,html.lumen-lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;text-shadow:none!important}
+html.lumen-lite :is(.holo,.home,.chart,.hud.tl,.pistat,.ticker,.tabs,.micfab,.cctv-emb,.ch-dot){filter:none!important;box-shadow:none!important}
+html.lumen-lite .sheen,html.lumen-lite .cctv-house{display:none}
 </style>
 
 </head>
@@ -1069,7 +1116,7 @@ input[type=range]{accent-color:var(--neon)}
     </div>
     <div class="view cctv" id="viewCctv" hidden>
       <div class="cctv-wrap">
-        <div class="cctv-head" id="cctvHead"><h2>CCTV</h2><span class="cap" data-i18n="cctv.tik_groot">tik op een beeld om het groot te bekijken</span></div>
+        <div class="cctv-head" id="cctvHead"><svg class="cctv-emb" id="cctvEmb" viewBox="0 0 100 100" aria-hidden="true"><circle class="rg" cx="50" cy="50" r="46"/><circle class="rg" cx="50" cy="50" r="46"/><circle class="rg" cx="50" cy="50" r="46"/><path d="M22 40h56v4a28 28 0 0 1-56 0z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="2"/><rect x="18" y="33" width="64" height="8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="54" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="50" cy="54" r="5.5" fill="currentColor"/><circle cx="53" cy="51" r="1.8" fill="#fff" opacity=".8"/></svg><h2>CCTV</h2><span class="cap" data-i18n="cctv.tik_groot">tik op een beeld om het groot te bekijken</span></div>
         <div class="cams" id="cctvGrid"></div>
         <div class="cctv-big" id="cctvBig" hidden></div>
       </div>
@@ -3717,8 +3764,9 @@ function makeTile(def){
   const val=document.createElement('div'); val.className='ch-v';
   const b=document.createElement('b'), u=document.createElement('i'); val.append(b,u);
   const cv=document.createElement('canvas'); cv.setAttribute('role','img');
-  el.append(top,val,cv);
-  const o={def, el, sub, b, u, cv, data:null, unit:'', hover:-1, summary:''};
+  const dot=document.createElement('i'); dot.className='ch-dot'; dot.hidden=true;
+  el.append(top,val,cv,dot);
+  const o={def, el, sub, b, u, cv, dot, data:null, unit:'', hover:-1, summary:''};
   cv.addEventListener('pointermove',e=>{ const r=cv.getBoundingClientRect(); o.hover=Math.max(0,Math.min(NB-1,Math.round((e.clientX-r.left)/r.width*(NB-1)))); draw(o); });
   cv.addEventListener('pointerleave',()=>{ o.hover=-1; draw(o); });
   return o;
@@ -3749,8 +3797,18 @@ function draw(o){
   g.save(); g.shadowColor=laser; g.shadowBlur=8; g.strokeStyle=laser; g.lineWidth=2; g.lineJoin='round'; g.stroke(avgPath); g.restore();
   const hi_i = o.hover>=0 && !isNaN(v[o.hover]) ? o.hover : last;
   if(o.hover>=0){ g.strokeStyle=laser+'88'; g.lineWidth=1; g.beginPath(); g.moveTo(x(hi_i),2); g.lineTo(x(hi_i),Hh-4); g.stroke(); }
-  g.fillStyle=laser; g.beginPath(); g.arc(x(hi_i),y(v[hi_i]),3.5,0,Math.PI*2); g.fill();
-  g.strokeStyle=cs.getPropertyValue('--void').trim()||'#03070a'; g.lineWidth=2; g.stroke();
+  if(!multi){                                  // small markers at the day's highest and lowest point
+    let imx=-1, imn=-1; v.forEach((val,i)=>{ if(isNaN(val)) return; if(imx<0||val>v[imx]) imx=i; if(imn<0||val<v[imn]) imn=i; });
+    g.fillStyle=laser+'b0';
+    if(imx>=0 && imx!==last){ const X=x(imx), Y=y(v[imx]); g.beginPath(); g.moveTo(X,Y-3); g.lineTo(X-3.5,Y-8.5); g.lineTo(X+3.5,Y-8.5); g.closePath(); g.fill(); }
+    if(imn>=0 && imn!==last && v[imn]!==v[imx]){ const X=x(imn), Y=Math.min(Hh-6,y(v[imn])); g.beginPath(); g.moveTo(X,Y+3); g.lineTo(X-3.5,Y+8.5); g.lineTo(X+3.5,Y+8.5); g.closePath(); g.fill(); }
+  }
+  // live dot: a pulsing light on the newest value (a CSS overlay, so the canvas is not redrawn for it)
+  if(o.dot){ o.dot.hidden=o.hover>=0 || last<0; if(last>=0){ o.dot.style.left=(cv.offsetLeft+x(last))+'px'; o.dot.style.top=(cv.offsetTop+y(v[last]))+'px'; } }
+  if(o.hover>=0){ g.fillStyle=laser; g.beginPath(); g.arc(x(hi_i),y(v[hi_i]),3.5,0,Math.PI*2); g.fill();
+    g.strokeStyle=cs.getPropertyValue('--void').trim()||'#03070a'; g.lineWidth=2; g.stroke(); }
+  // battery: charging or delivering, from the last half hour of the graph
+  if(o.def.key==='chBatt' && last>=2){ const d=v[last]-v[Math.max(first,last-2)]; if(d>0.4) o.el.dataset.trend='up'; else if(d<-0.4) o.el.dataset.trend='down'; else delete o.el.dataset.trend; }
   if(o.hover>=0){
     const t=new Date(o.data.start+(o.hover+1)*H24/NB), [a,u]=fmtVal(v[o.hover],o.unit);
     o.sub.textContent=t.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})+' · '+(multi?'gem. ':'')+a+' '+u
@@ -3776,6 +3834,7 @@ async function chartsNow(){
     const unit=ids[0].startsWith('climate.') ? '°C' : (st0&&st0.attributes&&st0.attributes.unit_of_measurement)||'';
     o.unit=unit; o.el.hidden=false; o.sub.title='';
     const [a,u]=fmtVal(vals.length?vals.reduce((p,c)=>p+c,0)/vals.length:NaN, unit); o.b.textContent=a; o.u.textContent=u+(def.multi&&ids.length>1?' gem.':'');
+    if(def.key==='chSolar'){ const w=vals.length?vals[0]*(/^kW$/i.test(unit)?1000:1):0; if(w>25) o.el.dataset.live='on'; else delete o.el.dataset.live; }
     if(!st0) o.sub.textContent='entiteit niet gevonden';
   }
 }
@@ -7479,6 +7538,56 @@ window.addEventListener('lumen-config', () => { carOptions(); carVis(); if (A &&
 S.cars = () => CARS; S.carOpen = carOpen; S.carClose = carClose;
 })();
 
+/* ---- hologram picture of the own house for the CCTV page ----
+   Rendered once from the house model into a picture (WebGL is closed again right after) and kept
+   in the browser, so the CCTV page shows the house without running a second 3D scene. */
+(function(){
+  const KEY = 'lumen-housepic';
+  let busy = false;
+  async function make(){
+    const url = houseUrl(), col = (getComputedStyle(document.querySelector('.app')).getPropertyValue('--laser').trim() || '#46f0ff');
+    const id = url + '|' + col + '|2';
+    try{ const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.id === id && c.data) return c.data; }catch(e){}
+    if (!window.THREE || !THREE.GLTFLoader) return null;
+    const gltf = await new Promise((ok, bad) => new THREE.GLTFLoader().load(url, ok, undefined, bad));
+    const W = 760, Hh = 500, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+    const r = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true});
+    r.setClearColor(0x000000, 0);
+    const sc = new THREE.Scene(), color = new THREE.Color(col).lerp(new THREE.Color('#2f7dff'), 0.35);
+    const lineMat = new THREE.LineBasicMaterial({color, transparent:true, opacity:0.9, blending:THREE.AdditiveBlending, depthWrite:false});
+    const fillMat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.035, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
+    const root = gltf.scene, geos = [];
+    root.updateMatrixWorld(true);
+    root.traverse(o => { if (!o.isMesh) return; const e = new THREE.EdgesGeometry(o.geometry, 25); geos.push(e, o.geometry);
+      const ls = new THREE.LineSegments(e, lineMat); ls.applyMatrix4(o.matrixWorld); sc.add(ls);
+      const m = new THREE.Mesh(o.geometry, fillMat); m.applyMatrix4(o.matrixWorld); sc.add(m); });
+    const box = new THREE.Box3().setFromObject(sc), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const cam = new THREE.PerspectiveCamera(30, W/Hh, 0.01, 1e5), dist = size.length()*1.25;
+    cam.position.copy(c).add(new THREE.Vector3(-0.9, 0.45, 1.3).normalize().multiplyScalar(dist)); cam.lookAt(c);
+    r.render(sc, cam);
+    const out = document.createElement('canvas'); out.width = W; out.height = Hh; const g = out.getContext('2d');
+    g.filter = 'blur(7px)'; g.globalAlpha = 0.9; g.drawImage(cv, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
+    g.drawImage(cv, 0, 0);
+    let data = out.toDataURL('image/webp', 0.82); if (!/^data:image\/webp/.test(data)) data = out.toDataURL('image/png');
+    geos.forEach(x => x.dispose && x.dispose()); lineMat.dispose(); fillMat.dispose(); r.dispose(); try{ r.forceContextLoss(); }catch(e){}
+    try{ localStorage.setItem(KEY, JSON.stringify({id, data})); }catch(e){}
+    return data;
+  }
+  async function show(){
+    if (busy || document.documentElement.classList.contains('lumen-lite')) return;
+    const v = $('viewCctv'); if (!v || v.querySelector('.cctv-house')) return;
+    busy = true;
+    try{ const data = await make(); if (data && !v.querySelector('.cctv-house')){ const im = new Image(); im.className = 'cctv-house'; im.alt = ''; im.src = data; v.prepend(im); } }
+    catch(e){ /* no house model: no picture */ }
+    busy = false;
+  }
+  const app = document.querySelector('.app');
+  const later = cb => window.requestIdleCallback ? requestIdleCallback(cb, {timeout:2000}) : setTimeout(cb, 400);
+  const go = () => { if (app.dataset.view === 'cctv') later(show); };
+  new MutationObserver(go).observe(app, {attributes:true, attributeFilter:['data-view']});
+  window.addEventListener('lumen-config', () => { const im = document.querySelector('.cctv-house'); if (im) im.remove(); go(); });
+})();
+
 })();
 </script>
 
@@ -7530,6 +7639,47 @@ S.cars = () => CARS; S.carOpen = carOpen; S.carClose = carClose;
   }
   new MutationObserver(upd).observe(app,{attributes:true,attributeFilter:['data-view']});
   setInterval(upd,3000); setTimeout(upd,1500);
+})();
+</script>
+
+<script>
+/* ===== LUMEN UPGRADES: alert state, sheen on change, CCTV rings, power save ===== */
+(function(){
+  const app=document.querySelector('.app'), root=document.documentElement, S=window.__lumen||{};
+  // 1. alert pulse on the panels during an alarm, a doorbell or a guard warning
+  function alertState(){
+    const m=S.modus||'normaal', a=['alarm','deurbel','waarschuwing'].includes(m)?m:'';
+    if(a) root.dataset.alert=a; else delete root.dataset.alert;
+    const emb=document.getElementById('cctvEmb');
+    if(emb) emb.classList.toggle('alert', !!a || !!document.querySelector('#cctvGrid .cam.alert, #cctvGrid .alert'));
+  }
+  setInterval(alertState,1500); alertState();
+  // 2. a short sheen over a panel when one of its values changes (not during start-up, at most every 4 s)
+  const t0=Date.now(), lastSheen=new WeakMap();
+  function sheen(node){
+    if(Date.now()-t0<8000 || root.classList.contains('lumen-lite')) return;
+    const pan=node && (node.nodeType===1?node:node.parentElement)?.closest('.chart,.home,.holo,.hud.tl');
+    if(!pan || pan.offsetParent===null) return;
+    const now=Date.now(); if(now-(lastSheen.get(pan)||0)<4000) return; lastSheen.set(pan,now);
+    const sp=document.createElement('span'); sp.className='sheen'; pan.append(sp); setTimeout(()=>sp.remove(),1000);
+  }
+  const mo=new MutationObserver(list=>{ for(const m of list){ const t=m.target; if(t.closest && t.closest('.sheen')) continue; sheen(t); } });
+  const watch=()=>{ document.querySelectorAll('.ch-v b, #home, #aPanel').forEach(n=>{ if(!n.dataset.watch){ n.dataset.watch='1'; mo.observe(n,{childList:true,characterData:true,subtree:true}); } }); };
+  setInterval(watch,5000); setTimeout(watch,3000);
+  // 7. power save: count frames; below ~22 fps for 15 s in a row the glow, blur and animations switch off
+  //    localStorage 'lumen-lite' = 'on' (always) or 'off' (never); S.lite(true/false) switches it for this visit
+  let pref=''; try{ pref=localStorage.getItem('lumen-lite')||''; }catch(e){}
+  if(pref==='on') root.classList.add('lumen-lite');
+  let frames=0, slow=0, startT=performance.now();
+  function tick(){ frames++; requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+  setInterval(()=>{
+    const now=performance.now(), fps=frames*1000/(now-startT); frames=0; startT=now;
+    if(document.hidden || pref) return;
+    slow = fps<22 ? slow+1 : 0;
+    if(slow>=3 && !root.classList.contains('lumen-lite')){ root.classList.add('lumen-lite'); console.info('[Lumen] spaarstand aan ('+fps.toFixed(0)+' fps)'); }
+  },5000);
+  S.lite=on=>root.classList.toggle('lumen-lite', on!==false);
 })();
 </script>
 </body>
