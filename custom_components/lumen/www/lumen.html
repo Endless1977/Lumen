@@ -7,11 +7,13 @@
 <script>
 /* ---------- always the newest version, also inside the Home Assistant dashboard ----------
    Home Assistant lets browsers cache /local/ files for a long time. On every start this page asks
-   the server for its current copy (bypassing the cache) and reloads itself when the version differs.
+   the server for its current copy (bypassing the cache). A newer version shows a small notice to tap;
+   it only reloads by itself after 10 minutes without anyone using the screen, so it never cuts off
+   a conversation, the radio or a camera view.
    Also re-checked every 10 min (10 nov) - a wall-mounted tablet that's never manually reloaded
    would otherwise keep running a stale, already-fixed bug indefinitely. */
 (function(){
-  const LUMEN_VERSION='2026-12-02a';
+  const LUMEN_VERSION='2026-12-02b';
   window.LUMEN_VERSION=LUMEN_VERSION;
   if(!/^https?:$/.test(location.protocol)) return;
   function check(){
@@ -21,9 +23,30 @@
       const m=t.match(/LUMEN_VERSION='([^']+)'/);
       if(!m || m[1]===LUMEN_VERSION) return;
       const go=new URL(location.href); go.searchParams.set('v',m[1]);
-      if(go.toString()!==location.href) location.replace(go.toString());
+      if(go.toString()===location.href) return;
+      newer=go.toString(); notice(m[1]);
+      if(idle()) location.replace(newer);
     }).catch(()=>{});
   }
+  let newer='', last=Date.now();
+  for(const ev of ['pointerdown','keydown','touchstart']) addEventListener(ev,()=>{ last=Date.now(); },{passive:true,capture:true});
+  function idle(){
+    if(Date.now()-last < 10*60*1000) return false;
+    if(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return false;
+    if([...document.querySelectorAll('audio,video')].some(m=>!m.paused)) return false;
+    if(document.querySelector('.micfab.on,.mic.on,[aria-pressed=true].micfab')) return false;
+    return true;
+  }
+  function notice(v){
+    if(document.getElementById('lumen-update') || !document.body) return;
+    const b=document.createElement('button'); b.id='lumen-update'; b.type='button';
+    b.textContent='Nieuwe versie van Lumen ('+v+') – tik om te laden';
+    b.style.cssText='position:fixed;z-index:99;left:50%;top:70px;transform:translateX(-50%);padding:10px 18px;border-radius:10px;cursor:pointer;'+
+      'font:500 13px/1.2 var(--mono,monospace);letter-spacing:.06em;color:#fff;border:1px solid var(--laser,#46f0ff);background:rgba(4,20,34,.92);box-shadow:0 0 18px rgba(70,240,255,.45)';
+    b.addEventListener('click',()=>location.replace(newer));
+    document.body.append(b);
+  }
+  setInterval(()=>{ if(newer && idle()) location.replace(newer); }, 60*1000);
   check();
   setInterval(check, 10*60*1000);
 })();
@@ -5086,9 +5109,9 @@ function updLabels(){
   for (const L of H.labels){
     const r = L.r, i = r.info; if (!i) continue;
     const parts = [];
-    if (!isNaN(i.temp)) parts.push(`<span class="t">${nfmt(i.temp)}°</span>`);
-    if (i.lit) parts.push(`<span class="lit">${i.lit} ${i.lit === 1 ? 'lamp' : 'lampen'} aan</span>`);
-    L.info.innerHTML = parts.join(' · ');
+    if (!isNaN(i.temp)) parts.push(el('span', 't', nfmt(i.temp) + '°'));
+    if (i.lit) parts.push(el('span', 'lit', i.lit + ' ' + (i.lit === 1 ? 'lamp' : 'lampen') + ' aan'));
+    L.info.textContent = ''; parts.forEach((n, k) => { if (k) L.info.append(' · '); L.info.append(n); });
     L.b.classList.toggle('sel', H.sel === r.id); L.b.classList.toggle('mv', i.motion);
     L.b.setAttribute('aria-label', r.label + (isNaN(i.temp) ? '' : ', ' + nfmt(i.temp) + ' graden') + (i.lit ? ', ' + i.lit + ' lampen aan' : '') + (i.motion ? ', beweging' : ''));
   }
@@ -5267,14 +5290,16 @@ function renderPanel(){
 /* ---- live status ---- */
 function statusLine(){
   if (!H) return;
-  const s = $('hStat'); const parts = [`<span><b>${LV_NAME[H.level]}</b></span>`];
+  const s = $('hStat');
+  const item = (label, value) => { const sp = el('span'); if (label) sp.append(label + ' '); sp.append(el('b', null, value)); return sp; };
+  const parts = [item('', LV_NAME[H.level])];
   const ids = indoorIds(), vs = ids.map(tempOf).filter(v => !isNaN(v));
-  if (vs.length) parts.push(`<span>${S.t('huis.binnen')} <b>${nfmt(vs.reduce((a, b) => a + b, 0)/vs.length)}°</b></span>`);
+  if (vs.length) parts.push(item(S.t('huis.binnen'), nfmt(vs.reduce((a, b) => a + b, 0)/vs.length) + '°'));
   let lit = 0, mv = [];
   for (const k in H.rooms){ const i = H.rooms[k].info; if (!i) continue; lit += i.lit; if (i.motion) mv.push(H.rooms[k].label); }
-  if (lit) parts.push(`<span>${S.t('huis.lampen_aan')} <b>${lit}</b></span>`);
-  if (mv.length) parts.push(`<span>${S.t('huis.beweging')} <b>${mv.join(', ')}</b></span>`);
-  s.innerHTML = parts.join('');
+  if (lit) parts.push(item(S.t('huis.lampen_aan'), String(lit)));
+  if (mv.length) parts.push(item(S.t('huis.beweging'), mv.join(', ')));
+  s.textContent = ''; s.append(...parts);
 }
 function houseLive(){
   if (!H || !H.loaded) return;
