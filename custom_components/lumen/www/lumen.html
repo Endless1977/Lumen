@@ -13,7 +13,7 @@
    Also re-checked every 10 min (10 nov) - a wall-mounted tablet that's never manually reloaded
    would otherwise keep running a stale, already-fixed bug indefinitely. */
 (function(){
-  const LUMEN_VERSION='2026-12-02c';
+  const LUMEN_VERSION='2026-12-03a';
   window.LUMEN_VERSION=LUMEN_VERSION;
   if(!/^https?:$/.test(location.protocol)) return;
   function check(){
@@ -540,6 +540,62 @@ textarea::placeholder{color:var(--mute)}
 
 /* ---------- Energie ---------- */
 .ctl-sec{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 2px 0;font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--laser)}
+/* energy flows (3 dec) */
+.ef{position:relative;padding:8px 14px 16px}
+.ef-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.ef-g{position:relative;z-index:1;display:grid;grid-template-columns:minmax(170px,1fr) minmax(240px,1.45fr) minmax(170px,1fr);
+  grid-template-areas:"zon mid huis" "accu mid terug" "net mid ." "duur gw bal";gap:16px 74px;align-items:stretch}
+.ef-n{--c:var(--laser);position:relative;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto 1fr auto;column-gap:12px;padding:10px 14px 10px 10px;
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 9%,rgba(6,16,26,.92)),rgba(3,9,15,.94) 70%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 18px color-mix(in srgb,var(--c) 14%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 7%,transparent);transition:box-shadow .4s,border-color .4s}
+.ef-n.on{border-color:color-mix(in srgb,var(--c) 80%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px color-mix(in srgb,var(--c) 30%,transparent),inset 0 0 26px color-mix(in srgb,var(--c) 12%,transparent)}
+.ef-t{grid-column:2;font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);line-height:1.25}
+.ef-ic{grid-column:1;grid-row:1/4;align-self:center;display:block;width:84px;height:84px;color:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 70%,transparent));opacity:.55;transition:opacity .4s}
+.ef-n.on .ef-ic{opacity:1}
+.ef-ic svg{width:100%;height:100%;display:block}
+.ef-n .ef-pv{fill:color-mix(in srgb,var(--c) 10%,transparent)}
+.ef-n.on .ef-pv{fill:color-mix(in srgb,var(--c) 28%,transparent)}
+.ef-v{grid-column:2;align-self:end;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:500;font-size:19px;color:#e6f6fa;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ef-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#56707a;box-shadow:none;transition:background .4s,box-shadow .4s}
+.ef-n.on .ef-dot{background:#3dff7a;box-shadow:0 0 8px #3dff7a}
+.ef-s{grid-column:2;font-family:var(--mono);font-size:11px;color:#7d9ba4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ef-gw{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ef-gw .ef-n{grid-template-columns:44px 1fr}
+.ef-gw .ef-ic{width:44px;height:44px}
+.ef-gw .ef-v{font-size:16px}
+.ef-house{position:relative;min-height:320px}
+.ef-pic{position:absolute;inset:0 -30px 0;display:grid;place-items:center;pointer-events:none}
+.ef-pic img{width:100%;height:100%;object-fit:contain;opacity:.9;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--laser) 25%,transparent))}
+.ef-pic .ef-fallback{width:72%;height:72%;color:var(--laser);opacity:.28;filter:drop-shadow(0 0 10px var(--laser))}
+.ef-pic.img .ef-fallback{display:none}
+.ef-hub{position:absolute;left:50%;top:58%;width:84px;height:84px;transform:translate(-50%,-50%);border-radius:22px;display:grid;place-items:center;color:#e9fbff;
+  border:2px solid var(--laser);background:radial-gradient(circle,color-mix(in srgb,var(--laser) 22%,rgba(3,10,18,.95)),rgba(3,10,18,.95) 70%);
+  box-shadow:0 0 22px color-mix(in srgb,var(--laser) 60%,transparent),inset 0 0 18px color-mix(in srgb,var(--laser) 35%,transparent);animation:efhub 3.2s ease-in-out infinite}
+.ef-hub svg{width:56px;height:56px;filter:drop-shadow(0 0 6px var(--laser))}
+@keyframes efhub{50%{box-shadow:0 0 34px color-mix(in srgb,var(--laser) 80%,transparent),inset 0 0 22px color-mix(in srgb,var(--laser) 45%,transparent)}}
+.ef-sum{grid-template-rows:auto auto auto auto;row-gap:4px}
+.ef-sum .ef-ic{width:40px;height:40px;grid-row:1/3}
+.ef-sum{grid-template-columns:40px 1fr}
+.ef-big{grid-column:2;font-family:var(--display);font-weight:500;font-size:22px;color:#e6f6fa;font-variant-numeric:tabular-nums}
+.ef-bar{grid-column:1/3;height:10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:rgba(0,0,0,.35);overflow:hidden;display:flex}
+.ef-bar i{display:block;height:100%;transition:width .8s}
+.ef-duur .ef-bar i{background:linear-gradient(90deg,#3dff7a,#5dffa8);box-shadow:0 0 10px #3dff7a}
+.ef-sum .ef-s{grid-column:1/3}
+.ef-sum .ef-dot{display:none}
+.ef-n{min-width:0}
+.ef{overflow:hidden}
+.ef-g.narrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"mid" "zon" "accu" "net" "huis" "terug" "gw" "duur" "bal";gap:12px}
+.ef-g.narrow .ef-house{min-height:190px}
+.ef-g.narrow .ef-pic{inset:0}
+.ef-g.narrow .ef-n{grid-template-columns:56px 1fr}
+.ef-g.narrow .ef-ic{width:56px;height:56px}
+.ef-g.narrow .ef-gw .ef-n{grid-template-columns:36px 1fr}
+.ef-g.narrow .ef-gw .ef-ic{width:36px;height:36px}
+.ef-g.narrow .ef-sum{grid-template-columns:40px 1fr}
+.ef-g.narrow .ef-hub{top:55%}
+html.lumen-lite .ef-hub{animation:none}
+@media (prefers-reduced-motion:reduce){.ef-hub{animation:none}}
 .flow{padding:0 10px 6px}
 .flow canvas{display:block;width:100%;height:280px}
 .flow-reg{margin:0;padding:0 14px 12px;font-family:var(--mono);font-size:12px;color:var(--ink)}
@@ -2164,7 +2220,7 @@ const I18N = {
     'cctv.achtertuin_staat_op_scherp':'De achtertuin staat op scherp.', 'cctv.tot':'tot', 'cctv.alarm_zonder_waarschuwing':'alarm zonder waarschuwing',
     'cctv.zet_achtertuin_uit':'zet "in de achtertuin" uit', 'cctv.achtertuin_op_scherp_klein':'achtertuin op scherp',
     'cctv.jullie_zijn_buiten':'jullie zijn buiten', 'cctv.normaal':'normaal', 'cctv.voortuin':'voortuin', 'cctv.achtertuin':'achtertuin', 'cctv.en':'en',
-    'energie.energiestromen':'Energiestromen', 'energie.zonnepanelen':'Zonnepanelen', 'energie.net':'Net', 'energie.thuisaccu':'Thuisaccu',
+    'energie.energiestromen':'Energiestromen', 'energie.het_net':'Het net', 'energie.verbruik_woning':'Verbruik woning', 'energie.teruglevering':'Teruglevering', 'energie.duurzaamheid':'Duurzaamheid', 'energie.duurzaam_uitleg':'eigen stroom (zon + accu) nu', 'energie.balans':'Energiebalans', 'energie.wekt_op':'wekt op', 'energie.geen_opwek':'geen opwek', 'energie.laadt':'laadt', 'energie.levert':'levert', 'energie.rust':'rust', 'energie.afname':'afname', 'energie.levert_terug':'levert terug', 'energie.in_balans':'in balans', 'energie.nu_in_huis':'nu in huis', 'energie.naar_net':'naar het net', 'energie.niets_terug':'niets terug', 'energie.vandaag_kort':'vandaag', 'energie.per_dag':'per dag', 'energie.van_net':'van het net', 'energie.zonnepanelen':'Zonnepanelen', 'energie.net':'Net', 'energie.thuisaccu':'Thuisaccu',
     'huis.huis_label':'Huis', 'energie.water_label':'Water', 'energie.terug':'terug', 'energie.slimme_regeling':'Slimme regeling',
     'energie.legend_net':'boven de lijn: afname · onder de lijn (groen): teruglevering', 'energie.legend_accu':'boven de lijn: laden · onder de lijn (groen): leveren',
     'energie.huisverbruik':'Huisverbruik', 'energie.thuisaccu_vermogen':'Thuisaccu vermogen', 'energie.accu_lading':'Accu-lading',
@@ -2361,7 +2417,7 @@ const I18N = {
     'cctv.achtertuin_staat_op_scherp':'The back yard is armed.', 'cctv.tot':'until', 'cctv.alarm_zonder_waarschuwing':'alarm without warning',
     'cctv.zet_achtertuin_uit':'turn off "in the back yard"', 'cctv.achtertuin_op_scherp_klein':'back yard armed',
     'cctv.jullie_zijn_buiten':'you\'re outside', 'cctv.normaal':'normal', 'cctv.voortuin':'front yard', 'cctv.achtertuin':'back yard', 'cctv.en':'and',
-    'energie.energiestromen':'Energy flows', 'energie.zonnepanelen':'Solar panels', 'energie.net':'Grid', 'energie.thuisaccu':'Home battery',
+    'energie.energiestromen':'Energy flows', 'energie.het_net':'The grid', 'energie.verbruik_woning':'Home usage', 'energie.teruglevering':'Export', 'energie.duurzaamheid':'Sustainability', 'energie.duurzaam_uitleg':'own power (solar + battery) now', 'energie.balans':'Energy balance', 'energie.wekt_op':'generating', 'energie.geen_opwek':'not generating', 'energie.laadt':'charging', 'energie.levert':'discharging', 'energie.rust':'idle', 'energie.afname':'import', 'energie.levert_terug':'exporting', 'energie.in_balans':'balanced', 'energie.nu_in_huis':'in the house now', 'energie.naar_net':'to the grid', 'energie.niets_terug':'no export', 'energie.vandaag_kort':'today', 'energie.per_dag':'per day', 'energie.van_net':'from the grid', 'energie.zonnepanelen':'Solar panels', 'energie.net':'Grid', 'energie.thuisaccu':'Home battery',
     'huis.huis_label':'House', 'energie.water_label':'Water', 'energie.terug':'export', 'energie.slimme_regeling':'Smart control',
     'energie.legend_net':'above the line: import · below the line (green): export', 'energie.legend_accu':'above the line: charging · below the line (green): discharging',
     'energie.huisverbruik':'Home consumption', 'energie.thuisaccu_vermogen':'Home battery power', 'energie.accu_lading':'Battery charge',
@@ -2571,7 +2627,7 @@ const I18N = {
     'cctv.alarm_zonder_waarschuwing':'Alarm ohne Warnung', 'cctv.zet_achtertuin_uit':'"im Garten hinten" ausschalten',
     'cctv.achtertuin_op_scherp_klein':'Garten hinten scharf', 'cctv.jullie_zijn_buiten':'ihr seid draußen', 'cctv.normaal':'normal',
     'cctv.voortuin':'Vorgarten', 'cctv.achtertuin':'Garten hinten', 'cctv.en':'und',
-    'energie.energiestromen':'Energieflüsse', 'energie.zonnepanelen':'Solarpanels', 'energie.net':'Netz', 'energie.thuisaccu':'Hausbatterie',
+    'energie.energiestromen':'Energieflüsse', 'energie.het_net':'Das Netz', 'energie.verbruik_woning':'Hausverbrauch', 'energie.teruglevering':'Einspeisung', 'energie.duurzaamheid':'Nachhaltigkeit', 'energie.duurzaam_uitleg':'eigener Strom (Solar + Akku) jetzt', 'energie.balans':'Energiebilanz', 'energie.wekt_op':'erzeugt', 'energie.geen_opwek':'keine Erzeugung', 'energie.laadt':'lädt', 'energie.levert':'entlädt', 'energie.rust':'Ruhe', 'energie.afname':'Bezug', 'energie.levert_terug':'speist ein', 'energie.in_balans':'ausgeglichen', 'energie.nu_in_huis':'jetzt im Haus', 'energie.naar_net':'ins Netz', 'energie.niets_terug':'keine Einspeisung', 'energie.vandaag_kort':'heute', 'energie.per_dag':'pro Tag', 'energie.van_net':'aus dem Netz', 'energie.zonnepanelen':'Solarpanels', 'energie.net':'Netz', 'energie.thuisaccu':'Hausbatterie',
     'huis.huis_label':'Haus', 'energie.water_label':'Wasser', 'energie.terug':'zurück', 'energie.slimme_regeling':'Intelligente Regelung',
     'energie.legend_net':'über der Linie: Bezug · unter der Linie (grün): Einspeisung',
     'energie.legend_accu':'über der Linie: Laden · unter der Linie (grün): Liefern',
@@ -2802,7 +2858,7 @@ const I18N = {
     'cctv.alarm_zonder_waarschuwing':'alarme sans avertissement', 'cctv.zet_achtertuin_uit':'désactiver « dans le jardin arrière »',
     'cctv.achtertuin_op_scherp_klein':'jardin arrière activé', 'cctv.jullie_zijn_buiten':'vous êtes dehors', 'cctv.normaal':'normal',
     'cctv.voortuin':'jardin avant', 'cctv.achtertuin':'jardin arrière', 'cctv.en':'et',
-    'energie.energiestromen':"Flux d'énergie", 'energie.zonnepanelen':'Panneaux solaires', 'energie.net':'Réseau',
+    'energie.energiestromen':"Flux d'énergie", 'energie.het_net':'Le réseau', 'energie.verbruik_woning':'Consommation', 'energie.teruglevering':'Injection', 'energie.duurzaamheid':'Durabilité', 'energie.duurzaam_uitleg':'énergie propre (solaire + batterie) maintenant', 'energie.balans':'Bilan énergétique', 'energie.wekt_op':'produit', 'energie.geen_opwek':'pas de production', 'energie.laadt':'charge', 'energie.levert':'décharge', 'energie.rust':'repos', 'energie.afname':'soutirage', 'energie.levert_terug':'injecte', 'energie.in_balans':'équilibré', 'energie.nu_in_huis':'dans la maison', 'energie.naar_net':'vers le réseau', 'energie.niets_terug':'pas d’injection', 'energie.vandaag_kort':"aujourd'hui", 'energie.per_dag':'par jour', 'energie.van_net':'du réseau', 'energie.zonnepanelen':'Panneaux solaires', 'energie.net':'Réseau',
     'energie.thuisaccu':'Batterie domestique', 'huis.huis_label':'Maison', 'energie.water_label':'Eau', 'energie.terug':'retour',
     'energie.slimme_regeling':'Régulation intelligente',
     'energie.legend_net':'au-dessus de la ligne : consommation · sous la ligne (vert) : injection',
@@ -5658,8 +5714,32 @@ function confirmInline(btn, q){
   setTimeout(() => { delete btn.dataset.armed; setErr(''); }, 4000); return false;
 }
 
-/* ---- flow diagram ---- */
-const FLOW_COL = {zon:'#ffc24a', net:null, accu:'#7dffb0', huis:null, gas:'#ff8a4c', water:'#6fd3ff'};
+/* ---- flow diagram (3 dec): sources left, the house in the middle, where it goes right ----
+   Node cards are HTML (sharp text, same neon look as the other cards); one canvas behind them draws
+   the pipes, the moving light and the little badges. Pipes are routed from the card positions, so the
+   layout can change with the screen size. */
+const FLOW_COL = {zon:'#a6ff4d', accu:'#5dffa8', net:null, huis:'#ffb547', terug:null, gas:'#ff9a3c', water:'#4fb8ff'};
+const EF_ICON = {
+  bolt:'M13 2 4 14h7l-1 8 9-12h-7z',
+  accu:'M8 6h8v15H8zM10.5 3h3v3h-3zM10.5 12h3M10.5 16h3',
+  plug:'M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5',
+  flame:'M12 2c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 1.6-5 3-7 .6 2 1.6 3 3 3.2C12.4 7 11.4 5 12 2z',
+  drop:'M12 2.5s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z',
+  home:'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5h4v5'
+};
+const efSvg = (body, vb) => '<svg viewBox="' + (vb || '0 0 64 64') + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+const EF_ART = {
+  zon: efSvg('<circle cx="13" cy="12" r="5"/><path d="M13 3v2M13 19v2M4 12h2M20 12h2M6.6 5.6l1.4 1.4M18 17l1.4 1.4M6.6 18.4 8 17M18 7l1.4-1.4"/><path class="ef-pv" d="M24 24h34l-8 18H16z"/><path d="M32.5 24l-8 18M41 24l-8 18M49.5 24l-8 18M20 33h34" stroke-width="1.2" opacity=".7"/><path d="M33 42l-2 9M41 42l2 9M28 51h18"/>'),
+  accu: efSvg('<rect x="18" y="8" width="28" height="48" rx="4"/><path d="M27 4h10v4H27z"/><rect class="ef-lvl" x="22" y="12" width="20" height="40" rx="2" fill="currentColor" stroke="none" opacity=".35"/>'),
+  net: efSvg('<path d="M24 58 30 8h4l6 50M27 32h10M26 42h12M25 50h14M29 18l8 14M35 18l-8 14M27 32l11 10M37 32l-11 10M26 42l13 8M38 42l-13 8M14 14h36M18 22h28M14 14v4M50 14v4M18 22v4M46 22v4"/>'),
+  huis: efSvg('<path d="M6 30 28 12l22 18M11 27v26h34V27M23 53V40h10v13"/><path class="ef-bolt" d="M52 18l-6 11h5l-3 10 8-13h-5l3-8z" fill="currentColor" stroke="none"/>'),
+  terug: efSvg('<path d="M14 58 19 14h3l5 44M16 34h9M15 46h11M18 24l6 10M23 24l-6 10M8 18h22M10 25h18"/><path d="M34 36h22M50 30l6 6-6 6"/>'),
+  gas: efSvg('<path d="M32 6c7 9 14 15 14 26a14 14 0 0 1-28 0c0-7 4-12 7-16 1.5 5 4 7 7 7.5C33 16 30.5 12 32 6z"/><path d="M32 40c2.5 3 4 5 4 8a4 4 0 0 1-8 0c0-3 1.5-5 4-8z" fill="currentColor" stroke="none" opacity=".5"/>'),
+  water: efSvg('<path d="M32 6s16 18 16 30a16 16 0 0 1-32 0C16 24 32 6 32 6z"/><path d="M24 38a8 8 0 0 0 6 8" opacity=".7"/>'),
+  leaf: efSvg('<path d="M10 54C10 26 26 10 54 10c0 28-16 44-44 44zM10 54 38 26"/>'),
+  bars: efSvg('<path d="M12 52V36M24 52V26M36 52V32M48 52V14"/>'),
+  hub: efSvg('<path d="M10 30 32 12l22 18M16 26v24h32V26"/><path d="M34 24l-9 13h7l-3 10 10-14h-7l2-9z" fill="currentColor" stroke="none"/>')
+};
 function flowsNow(){
   const S0 = Math.max(0, watts(EN.zon) || 0), G = watts(EN.net), B = watts(EN.accu);
   let H = watts(EN.huis); const g = G || 0, b = B || 0;
@@ -5667,116 +5747,147 @@ function flowsNow(){
   const s2h = Math.min(S0, H), sr = S0 - s2h, s2b = Math.min(sr, Math.max(b, 0)), s2g = Math.max(0, sr - s2b);
   const D = Math.max(-b, 0), b2h = Math.min(D, Math.max(0, H - s2h)), b2g = Math.max(0, D - b2h);
   const g2h = Math.max(0, H - s2h - b2h), g2b = Math.max(0, Math.max(b, 0) - s2b);
-  return {S0, G:g, B:b, H, known:{zon:watts(EN.zon) != null, net:G != null, accu:B != null},
+  return {S0, G:g, B:b, H, s2h, b2h, g2h, exp:s2g + b2g, known:{zon:watts(EN.zon) != null, net:G != null, accu:B != null},
     links:[['zon','huis',s2h], ['zon','accu',s2b], ['zon','net',s2g], ['accu','huis',b2h], ['accu','net',b2g], ['net','huis',g2h], ['net','accu',g2b]]};
 }
 function flowCard(){
-  const k = card(S.t('energie.energiestromen'), S.t('klimaat.nu')); const wrap = el('div', 'flow'); const cv = el('canvas'); cv.setAttribute('role', 'img'); wrap.append(cv); k.c.append(wrap);
+  const tt = (k, d) => { const v = S.t(k); return v && v !== k ? v : d; };
+  const k = card(S.t('energie.energiestromen'), S.t('klimaat.nu'));
+  const wrap = el('div', 'ef'); const cv = el('canvas', 'ef-cv'); const grid = el('div', 'ef-g'); wrap.append(cv, grid); k.c.append(wrap);
+  wrap.setAttribute('role', 'img');
   const reg = el('p', 'flow-reg'); k.c.append(reg);
-  const dots = []; let raf = 0, last = 0;
-  const NODES = {zon:[.4,.2], net:[.1,.5], huis:[.6,.55], accu:[.3,.8], gas:[.9,.3], water:[.9,.74]};
-  function pos(n, W, Hh){ const p = NODES[n]; return [p[0]*W, p[1]*Hh]; }
-  function draw(now){
-    raf = 0; if (!k.c.isConnected || S.view !== 'bediening') return;
-    const dt = Math.min(0.05, (now - (last || now))/1000); last = now;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), W = wrap.clientWidth || 600, Hh = Math.max(300, Math.min(400, W*0.5));
-    if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(Hh*dpr)){ cv.width = W*dpr; cv.height = Hh*dpr; cv.style.height = Hh + 'px'; }
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
-    const laser = laserCss(), f = flowsNow(), col = n => FLOW_COL[n] || laser;
-    const gasF = num(EN.gasNu) || 0;
-    // lines
-    const L = f.links.concat([['gas','huis', gasF > 0 ? 300 : 0, true], ['water','huis', 0, true]]);
-    for (const [a, b, w, aux] of L){
-      const [x1, y1] = pos(a, W, Hh), [x2, y2] = pos(b, W, Hh);
-      g.strokeStyle = (w > 1 ? col(a) : laser) + (w > 1 ? '66' : '22'); g.lineWidth = w > 1 ? 2 + Math.min(4, Math.log10(1 + w/100)*2) : 1.5;
-      g.setLineDash(aux ? [4, 6] : []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]);
-    }
-    // moving dots: number and speed follow the power
-    for (const [a, b, w] of L){
-      const key = a + b; let list = dots[key] || (dots[key] = []);
-      const want = w > 1 ? Math.min(14, 2 + Math.round(Math.log10(1 + w/50)*4)) : 0;
-      while (list.length < want) list.push(Math.random()); if (list.length > want) list.length = want;
-      if (!want) continue;
-      const [x1, y1] = pos(a, W, Hh), [x2, y2] = pos(b, W, Hh), len = Math.hypot(x2 - x1, y2 - y1);
-      const sp = reduce ? 0 : (40 + Math.min(220, Math.sqrt(w)*3))/len;
-      g.fillStyle = col(a); g.shadowColor = col(a); g.shadowBlur = 10;
-      for (let i = 0; i < list.length; i++){ list[i] = (list[i] + sp*dt) % 1; const t = list[i];
-        g.beginPath(); g.arc(x1 + (x2 - x1)*t, y1 + (y2 - y1)*t, 3, 0, Math.PI*2); g.fill(); }
-      g.shadowBlur = 0;
-    }
-    // nodes: little neon drawings with the values
-    const val = {
-      zon:[fmtW(f.S0), f.S0 > 5 ? 'wekt op' : 'geen opwek'],
-      net:[f.known.net ? fmtW(Math.abs(f.G)) : '–', f.G > 5 ? 'afname' : f.G < -5 ? 'teruglevering' : 'in balans'],
-      huis:[fmtW(f.H), 'verbruik'],
-      accu:[f.known.accu ? fmtW(Math.abs(f.B)) : '–', (num(EN.accuPct) != null ? nfmt(num(EN.accuPct), 0) + '% · ' : '') + (f.B > 5 ? 'laadt' : f.B < -5 ? 'levert' : 'rust')],
-      gas:[num(EN.gas) != null ? nfmt(num(EN.gas), 2) + ' m³' : '–', 'vandaag'],
-      water:[num(EN.water) != null ? Math.round(num(EN.water)) + ' L' : '–', 'per dag']
+  const laser = () => laserCss();
+  const col = n => FLOW_COL[n] || laser();
+  // ---- the cards ----
+  const N = {};
+  function node(key, title, art, extra){
+    const d = el('div', 'ef-n ef-' + key); d.style.gridArea = key; d.style.setProperty('--c', col(key));
+    const h = el('b', 'ef-t', title); const ic = el('i', 'ef-ic'); ic.innerHTML = art;   // own static SVG, no outside text
+    const v = el('span', 'ef-v'); const dot = el('i', 'ef-dot'); const vt = el('span'); v.append(dot, vt);
+    const sub = el('small', 'ef-s');
+    d.append(h, ic, v, sub); if (extra) d.append(extra);
+    grid.append(d); return N[key] = {d, vt, sub, ic};
+  }
+  node('zon', S.t('energie.zonnepanelen'), EF_ART.zon);
+  node('accu', S.t('energie.thuisaccu'), EF_ART.accu);
+  node('net', tt('energie.het_net', S.t('energie.net')), EF_ART.net);
+  node('huis', tt('energie.verbruik_woning', 'Verbruik woning'), EF_ART.huis);
+  node('terug', tt('energie.teruglevering', 'Teruglevering'), EF_ART.terug);
+  const gw = el('div', 'ef-gw'); gw.style.gridArea = 'gw'; grid.append(gw);
+  for (const key of ['gas', 'water']){ node(key, key === 'gas' ? S.t('energie.gas') : S.t('energie.water_label'), EF_ART[key]); gw.append(N[key].d); N[key].d.style.gridArea = ''; }
+  // the house in the middle: the hologram picture of the own house model (same picture as CCTV), hub on top
+  const mid = el('div', 'ef-house'); mid.style.gridArea = 'mid';
+  const pic = el('div', 'ef-pic'); pic.innerHTML = EF_ART.hub.replace('viewBox="0 0 64 64"', 'viewBox="0 -4 64 64" class="ef-fallback"');
+  const hub = el('div', 'ef-hub'); hub.innerHTML = EF_ART.hub; mid.append(pic, hub); grid.append(mid);
+  if (S.housePic && !document.documentElement.classList.contains('lumen-lite')){
+    const later = cb => window.requestIdleCallback ? requestIdleCallback(cb, {timeout:2500}) : setTimeout(cb, 600);
+    later(() => S.housePic().then(data => { if (!data) return; const im = new Image(); im.alt = ''; im.src = data; pic.textContent = ''; pic.append(im); pic.classList.add('img'); }).catch(() => {}));
+  }
+  // sustainability and balance
+  const duur = el('div', 'ef-n ef-sum ef-duur on'); duur.style.gridArea = 'duur'; duur.style.setProperty('--c', '#5dffa8');
+  const dIc = el('i', 'ef-ic'); dIc.innerHTML = EF_ART.leaf; const dT = el('b', 'ef-t', tt('energie.duurzaamheid', 'Duurzaamheid')); const dV = el('span', 'ef-big');
+  const dBar = el('div', 'ef-bar'); const dFill = el('i'); dBar.append(dFill); const dSub = el('small', 'ef-s', tt('energie.duurzaam_uitleg', 'eigen stroom nu'));
+  duur.append(dIc, dT, dV, dBar, dSub);
+  const bal = el('div', 'ef-n ef-sum ef-bal on'); bal.style.gridArea = 'bal';
+  const bIc = el('i', 'ef-ic'); bIc.innerHTML = EF_ART.bars; const bT = el('b', 'ef-t', tt('energie.balans', 'Energiebalans')); const bV = el('span', 'ef-big');
+  const bBar = el('div', 'ef-bar ef-mix'); const bz = el('i'), ba = el('i'), bn = el('i'); bz.style.background = col('zon'); ba.style.background = col('accu'); bBar.append(bz, ba, bn);
+  const bSub = el('small', 'ef-s'); bal.append(bIc, bT, bV, bBar, bSub);
+  grid.append(duur, bal);
+
+  // ---- pipes ----
+  let geo = null, raf = 0, last = 0, lastDraw = 0; const dots = {};
+  const P2 = {}; for (const n in EF_ICON) P2[n] = new Path2D(EF_ICON[n]);
+  function rel(e){ const r = e.getBoundingClientRect(), o = wrap.getBoundingClientRect(); return {l:r.left - o.left, t:r.top - o.top, r:r.right - o.left, b:r.bottom - o.top, w:r.width, h:r.height, cx:r.left - o.left + r.width/2, cy:r.top - o.top + r.height/2}; }
+  function layout(){
+    const W = wrap.clientWidth, Hh = wrap.clientHeight; if (!W || !Hh) return null;
+    const hr = rel(hub), hx = hr.cx, hy = hr.cy, R = hr.w/2;
+    const side = (key, i, n) => {   // a card left or right of the hub: horizontal, one step, horizontal
+      const b = rel(N[key].d), left = b.cx < hx, off = (i - (n - 1)/2)*R*0.5;
+      const x1 = left ? b.r : b.l, y1 = b.cy, x2 = left ? hx - Math.sqrt(R*R - off*off) : hx + Math.sqrt(R*R - off*off), y2 = hy + off;
+      const gap = left ? Math.max(18, (rel(mid).l - x1)) : Math.max(18, (x1 - rel(mid).r));
+      const xm = left ? x1 + gap*0.6 : x1 - gap*0.6;
+      return {pts:[[x1, y1], [xm, y1], [xm, y2], [x2, y2]], badge:[x1 + (left ? 1 : -1)*gap*0.3, y1]};
     };
-    const sc = Math.max(0.6, Math.min(1.25, Hh/320, W/700)), T = now/1000;
-    const neon = (c, w) => { g.strokeStyle = c; g.lineWidth = w || 2; g.shadowColor = c; g.shadowBlur = 12; };
-    const plate = path => { g.fillStyle = 'rgba(3,7,10,.9)'; g.fill(path); };
-    const label = (txt, x, y, c) => { g.shadowBlur = 0; g.fillStyle = c; g.font = '500 10px "IBM Plex Mono",monospace'; g.textAlign = 'center'; g.fillText(txt.toUpperCase(), x, y); };
-    const value = (v, sub, x, y) => { g.shadowBlur = 0; g.textAlign = 'center'; g.fillStyle = '#d4ecf1'; g.font = '500 ' + Math.round(14*sc) + 'px "Oxanium",sans-serif'; g.fillText(v, x, y);
-      g.fillStyle = '#6a8b94'; g.font = '10px "IBM Plex Mono",monospace'; g.fillText(sub, x, y + 13); };
-    // house: walls, roof, door, windows that light up with the consumption
-    { const [x, y] = pos('huis', W, Hh), c = col('huis'), w = 132*sc, h = 74*sc, r = 44*sc, top = y - h/2 + 6*sc;
-      const p = new Path2D(); p.moveTo(x - w/2, top); p.lineTo(x, top - r); p.lineTo(x + w/2, top); p.lineTo(x + w/2, top + h); p.lineTo(x - w/2, top + h); p.closePath();
-      plate(p); neon(c, 2); g.stroke(p);
-      g.beginPath(); g.moveTo(x + w*0.22, top - r*0.48); g.lineTo(x + w*0.22, top - r*0.85); g.lineTo(x + w*0.32, top - r*0.85); g.lineTo(x + w*0.32, top - r*0.24); g.stroke();   // chimney
-      const glow = Math.min(1, f.H/2500), wc = 'rgba(255,177,92,' + (0.15 + 0.55*glow) + ')';
-      for (const wx of [-0.41, 0.27]){ g.fillStyle = wc; g.fillRect(x + w*wx, top + h*0.14, w*0.14, h*0.2); g.strokeRect(x + w*wx, top + h*0.14, w*0.14, h*0.2); }
-      g.strokeRect(x - w*0.06, top + h*0.7, w*0.12, h*0.3);   // door
-      label(S.t('huis.huis_label'), x, top - r - 8*sc, c); value(val.huis[0], val.huis[1], x, top + h*0.42); }
-    // solar panel with a sun (or a moon at night)
-    { const [x, y] = pos('zon', W, Hh), c = col('zon'), on = f.S0 > 5, pw = 78*sc, ph = 40*sc, sk = 16*sc;
-      const p = new Path2D(); p.moveTo(x - pw/2 + sk, y - ph/2); p.lineTo(x + pw/2 + sk, y - ph/2); p.lineTo(x + pw/2 - sk, y + ph/2); p.lineTo(x - pw/2 - sk, y + ph/2); p.closePath();
-      plate(p); g.fillStyle = 'rgba(255,194,74,' + (on ? 0.08 + 0.25*Math.min(1, f.S0/3000) : 0.03) + ')'; g.fill(p); neon(c, 2); g.stroke(p);
-      g.lineWidth = 1; g.shadowBlur = 0; g.strokeStyle = c + '99';
-      for (let i = 1; i < 4; i++){ const t = i/4; g.beginPath(); g.moveTo(x - pw/2 + sk + pw*t, y - ph/2); g.lineTo(x - pw/2 - sk + pw*t, y + ph/2); g.stroke(); }
-      g.beginPath(); g.moveTo(x - pw/2, y); g.lineTo(x + pw/2, y); g.stroke();
-      g.beginPath(); g.moveTo(x - 6*sc, y + ph/2); g.lineTo(x - 10*sc, y + ph/2 + 10*sc); g.moveTo(x + 6*sc, y + ph/2); g.lineTo(x + 10*sc, y + ph/2 + 10*sc); g.stroke();   // stand
-      const sx = x - pw/2 - 18*sc, sy = y - ph/2 - 14*sc;
-      if (on){ neon('#ffc24a', 2); g.beginPath(); g.arc(sx, sy, 9*sc, 0, Math.PI*2); g.stroke();
-        const rays = 8, rot = reduce ? 0 : T*0.4, len = (5 + 6*Math.min(1, f.S0/3000))*sc;
-        for (let i = 0; i < rays; i++){ const a = rot + i*Math.PI*2/rays; g.beginPath(); g.moveTo(sx + Math.cos(a)*13*sc, sy + Math.sin(a)*13*sc); g.lineTo(sx + Math.cos(a)*(13*sc + len), sy + Math.sin(a)*(13*sc + len)); g.stroke(); } }
-      else { neon('#9fb4c8', 1.6); g.beginPath(); g.arc(sx, sy, 9*sc, 0.6, Math.PI*2 - 0.6); g.arc(sx + 5*sc, sy - 2*sc, 7*sc, Math.PI*2 - 0.9, 0.9, true); g.stroke(); }
-      label(S.t('energie.zonnepanelen'), x + 8*sc, y - ph/2 - 30*sc, c); value(val.zon[0], val.zon[1], x, y + ph/2 + 26*sc); }
-    // grid: a pylon
-    { const [x, y] = pos('net', W, Hh), c = col('net'), h = 74*sc, b = 34*sc, t = 10*sc, top = y - h/2 - 8*sc, bot = y + h/2 - 8*sc;
-      neon(c, 1.8); g.beginPath();
-      g.moveTo(x - b/2, bot); g.lineTo(x - t/2, top); g.lineTo(x + t/2, top); g.lineTo(x + b/2, bot);
-      for (let i = 0; i < 4; i++){ const y1 = top + (bot - top)*i/4, y2 = top + (bot - top)*(i + 1)/4, w1 = t + (b - t)*i/4, w2 = t + (b - t)*(i + 1)/4;
-        g.moveTo(x - w1/2, y1); g.lineTo(x + w2/2, y2); g.moveTo(x + w1/2, y1); g.lineTo(x - w2/2, y2); }
-      for (const [yy, ww] of [[top + 8*sc, 46*sc], [top + 22*sc, 36*sc]]){ g.moveTo(x - ww/2, yy); g.lineTo(x + ww/2, yy); g.moveTo(x - ww/2, yy); g.lineTo(x - ww/2, yy + 6*sc); g.moveTo(x + ww/2, yy); g.lineTo(x + ww/2, yy + 6*sc); }
-      g.stroke();
-      const arrow = f.G > 5 ? '→ ' + S.t('huis.huis_label') : f.G < -5 ? '← ' + S.t('energie.terug') : '';
-      label(S.t('energie.net'), x, top - 10*sc, c); value(val.net[0], val.net[1] + (arrow ? '' : ''), x, bot + 22*sc); }
-    // battery with its charge level and a pulsing bolt while charging
-    { const [x, y] = pos('accu', W, Hh), c = col('accu'), bw = 34*sc, bh = 56*sc, pct = Math.max(0, Math.min(100, num(EN.accuPct) ?? 0)), top = y - bh/2 - 6*sc;
-      const p = new Path2D(); p.rect(x - bw/2, top, bw, bh); plate(p);
-      const fh = (bh - 6*sc)*pct/100; g.fillStyle = 'rgba(125,255,176,' + (0.25 + 0.2*Math.sin(reduce ? 0 : T*3)*(f.B > 5 ? 1 : 0)) + ')'; g.fillRect(x - bw/2 + 3*sc, top + bh - 3*sc - fh, bw - 6*sc, fh);
-      neon(c, 2); g.stroke(p); g.strokeRect(x - 7*sc, top - 5*sc, 14*sc, 5*sc);
-      if (Math.abs(f.B) > 5){ g.fillStyle = f.B > 0 ? '#ffffff' : c; g.shadowColor = c; g.shadowBlur = 10; g.globalAlpha = f.B > 0 && !reduce ? 0.6 + 0.4*Math.sin(T*5) : 0.9;
-        g.beginPath(); g.moveTo(x + 3*sc, top + bh*0.2); g.lineTo(x - 7*sc, top + bh*0.55); g.lineTo(x, top + bh*0.55); g.lineTo(x - 3*sc, top + bh*0.82); g.lineTo(x + 7*sc, top + bh*0.45); g.lineTo(x, top + bh*0.45); g.closePath(); g.fill(); g.globalAlpha = 1; }
-      label(S.t('energie.thuisaccu'), x, top - 12*sc, c); value(val.accu[0], val.accu[1], x, top + bh + 18*sc); }
-    // gas flame, flickering while gas is used
-    { const [x, y] = pos('gas', W, Hh), c = col('gas'), fl = (num(EN.gasNu) || 0) > 0.01, k2 = fl && !reduce ? 1 + 0.08*Math.sin(T*9) + 0.05*Math.sin(T*13) : 1, s2 = 22*sc*k2;
-      const p = new Path2D(); p.moveTo(x, y - s2*1.3); p.bezierCurveTo(x + s2*0.9, y - s2*0.3, x + s2*0.8, y + s2*0.7, x, y + s2*0.75); p.bezierCurveTo(x - s2*0.8, y + s2*0.7, x - s2*0.9, y - s2*0.1, x - s2*0.15, y - s2*0.6);
-      p.bezierCurveTo(x - s2*0.1, y - s2*0.2, x + s2*0.1, y - s2*0.3, x, y - s2*1.3); plate(p);
-      if (fl){ g.fillStyle = 'rgba(255,138,76,.25)'; g.fill(p); } neon(c, 2); g.stroke(p);
-      label(S.t('energie.gas'), x, y - 34*sc, c); value(val.gas[0], val.gas[1], x, y + 34*sc); }
-    // water drop
-    { const [x, y] = pos('water', W, Hh), c = col('water'), s2 = 20*sc;
-      const p = new Path2D(); p.moveTo(x, y - s2*1.4); p.bezierCurveTo(x + s2*0.4, y - s2*0.6, x + s2, y - s2*0.1, x + s2, y + s2*0.35); p.arc(x, y + s2*0.35, s2, 0, Math.PI); p.bezierCurveTo(x - s2, y - s2*0.1, x - s2*0.4, y - s2*0.6, x, y - s2*1.4);
-      plate(p); g.fillStyle = 'rgba(111,211,255,.18)'; g.fill(p); neon(c, 2); g.stroke(p);
-      g.shadowBlur = 0; g.strokeStyle = c + 'aa'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - s2*0.35, y + s2*0.3, s2*0.45, Math.PI*0.9, Math.PI*1.35); g.stroke();
-      label(S.t('energie.water_label'), x, y - 36*sc, c); value(val.water[0], val.water[1], x, y + 42*sc); }
-    g.shadowBlur = 0;
-    cv.setAttribute('aria-label', S.t('energie.zonnepanelen') + ' ' + val.zon[0] + ', ' + S.t('energie.net') + ' ' + val.net[0] + ' ' + val.net[1] + ', ' + S.t('huis.huis_label') + ' ' + val.huis[0] + ', ' + S.t('energie.thuisaccu') + ' ' + val.accu[0] + ' ' + val.accu[1]);
+    const below = (key, dx) => {      // gas and water: straight up into the hub
+      const b = rel(N[key].d), x2 = hx + dx*R*0.5, y2 = hy + Math.sqrt(R*R - (dx*R*0.5)**2), x1 = b.cx, y1 = b.t, ym = y1 - Math.max(14, (y1 - y2)*0.35);
+      return {pts:[[x1, y1], [x1, ym], [x2, ym], [x2, y2]], badge:[x1, y1 - Math.min(26, (y1 - ym) + 10)]};
+    };
+    const narrow = grid.classList.contains('narrow');
+    if (narrow) return {W, Hh, hx, hy, R, narrow};
+    return {W, Hh, hx, hy, R, P:{zon:side('zon', 0, 3), accu:side('accu', 1, 3), net:side('net', 2, 3), huis:side('huis', 0, 2), terug:side('terug', 1, 2), gas:below('gas', -1), water:below('water', 1)}};
+  }
+  function lenOf(pts){ let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); return L; }
+  function at(pts, t){ let L = lenOf(pts)*t; for (let i = 1; i < pts.length; i++){ const [x0, y0] = pts[i-1], [x1, y1] = pts[i], s = Math.hypot(x1 - x0, y1 - y0); if (L <= s || i === pts.length - 1){ const q = s ? Math.min(1, L/s) : 0; return [x0 + (x1 - x0)*q, y0 + (y1 - y0)*q]; } L -= s; } return pts[0]; }
+  function pipe(g, pts){ g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++){ const r = Math.min(14, Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1])/2, Math.hypot(pts[i+1][0] - pts[i][0], pts[i+1][1] - pts[i][1])/2); g.arcTo(pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1], r); } const e = pts[pts.length - 1]; g.lineTo(e[0], e[1]); }
+  function draw(now){
+    raf = 0; if (!k.c.isConnected || S.view !== 'bediening' || !wrap.clientWidth) return;
+    const lite = document.documentElement.classList.contains('lumen-lite');
+    if (lite && now - lastDraw < 66){ raf = requestAnimationFrame(draw); return; }   // power save: ~15 fps
+    lastDraw = now;
+    const dt = Math.min(0.08, (now - (last || now))/1000); last = now;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = wrap.clientWidth, Hh = wrap.clientHeight;
+    if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(Hh*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(Hh*dpr); geo = null; }
+    if (!geo) geo = layout();
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+    if (geo && !geo.narrow){
+      const f = flowsNow(), L = laser(), gasF = (num(EN.gasNu) || 0) > 0.001;
+      // power on each pipe; dir 1 = towards the house, -1 = away from it
+      const flow = {zon:[f.S0, 1], accu:[Math.abs(f.B), f.B > 0 ? -1 : 1], net:[Math.max(0, f.G), 1], huis:[f.H, -1], terug:[f.exp, -1], gas:[gasF ? 400 : 0, 1], water:[0, 1]};
+      const badge = {zon:'bolt', accu:'accu', net:'plug', huis:'home', terug:'bolt', gas:'flame', water:'drop'};
+      for (const key in geo.P){
+        const {pts} = geo.P[key], [w] = flow[key], on = w > 5, c = col(key);
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        if (on){ g.strokeStyle = c; g.globalAlpha = 0.16; g.lineWidth = 9; pipe(g, pts); g.stroke(); g.globalAlpha = 1; g.lineWidth = 2.4; g.shadowColor = c; g.shadowBlur = 10; pipe(g, pts); g.stroke(); g.shadowBlur = 0; }
+        else { g.strokeStyle = L; g.globalAlpha = 0.18; g.lineWidth = 1.6; pipe(g, pts); g.stroke(); g.globalAlpha = 1; }
+      }
+      // light running through the pipes: more and faster with more power
+      for (const key in geo.P){
+        const {pts} = geo.P[key], [w, dir] = flow[key], c = col(key), len = lenOf(pts);
+        const want = w > 5 ? Math.min(7, 1 + Math.round(Math.log10(1 + w/60)*2.4)) : 0, list = dots[key] || (dots[key] = []);
+        while (list.length < want) list.push(Math.random()); if (list.length > want) list.length = want;
+        if (!want) continue;
+        const sp = reduce ? 0 : (50 + Math.min(200, Math.sqrt(w)*3.2))/len;
+        g.fillStyle = '#ffffff'; g.shadowColor = c; g.shadowBlur = 14;
+        for (let i = 0; i < list.length; i++){ list[i] = (list[i] + sp*dt) % 1; const t = dir > 0 ? list[i] : 1 - list[i];
+          for (let j = 0; j < 4; j++){ const tj = t - dir*j*0.012; if (tj < 0 || tj > 1) continue; const [x, y] = at(pts, tj);
+            g.globalAlpha = j ? 0.5/j : 1; g.fillStyle = j ? c : '#ffffff'; g.beginPath(); g.arc(x, y, j ? 2.6 : 2.4, 0, Math.PI*2); g.fill(); } }
+        g.globalAlpha = 1; g.shadowBlur = 0;
+      }
+      // badges on the pipes
+      for (const key in geo.P){
+        const [bx, by] = geo.P[key].badge, on = flow[key][0] > 5, c = on ? col(key) : L, r = 15;
+        g.globalAlpha = on ? 1 : 0.55; g.fillStyle = 'rgba(4,12,20,.92)'; g.beginPath(); g.arc(bx, by, r, 0, Math.PI*2); g.fill();
+        g.strokeStyle = c; g.lineWidth = 2; g.shadowColor = c; g.shadowBlur = on ? 12 : 0; g.stroke(); g.shadowBlur = 0;
+        g.save(); g.translate(bx - 9, by - 9); g.scale(0.75, 0.75); g.lineWidth = 2.2; g.strokeStyle = c; g.stroke(P2[badge[key]]); g.restore(); g.globalAlpha = 1;
+      }
+    }
     raf = requestAnimationFrame(draw);
   }
-  return {el:k.c, upd(){ const s = ST[EN.regeling]; reg.textContent = s ? S.t('energie.slimme_regeling') + ': ' + s.state : ''; reg.hidden = !s; if (!raf) raf = requestAnimationFrame(draw); }};
+  const ro = window.ResizeObserver ? new ResizeObserver(() => { grid.classList.toggle('narrow', wrap.clientWidth < 640); geo = null; }) : null;
+  if (ro) ro.observe(wrap);
+  function setNode(key, val, sub, on){ const n = N[key]; n.vt.textContent = val; n.sub.textContent = sub; n.d.classList.toggle('on', !!on); }
+  return {el:k.c, upd(){
+    const s = ST[EN.regeling]; reg.textContent = s ? S.t('energie.slimme_regeling') + ': ' + s.state : ''; reg.hidden = !s;
+    const f = flowsNow(), pct = num(EN.accuPct);
+    setNode('zon', fmtW(f.S0), f.S0 > 5 ? tt('energie.wekt_op', 'wekt op') : tt('energie.geen_opwek', 'geen opwek'), f.S0 > 5);
+    setNode('accu', (pct != null ? nfmt(pct, 0) + '%  ·  ' : '') + (f.known.accu ? fmtW(Math.abs(f.B)) : '–'), f.B > 5 ? tt('energie.laadt', 'laadt') : f.B < -5 ? tt('energie.levert', 'levert') : tt('energie.rust', 'rust'), Math.abs(f.B) > 5);
+    const lvl = N.accu.ic.querySelector('.ef-lvl'); if (lvl){ const p = Math.max(0, Math.min(100, pct ?? 0)), hgt = 40*p/100; lvl.setAttribute('y', String(12 + 40 - hgt)); lvl.setAttribute('height', String(hgt)); }
+    setNode('net', f.known.net ? fmtW(Math.abs(f.G)) : '–', f.G > 5 ? tt('energie.afname', 'afname') : f.G < -5 ? tt('energie.levert_terug', 'levert terug') : tt('energie.in_balans', 'in balans'), Math.abs(f.G) > 5);
+    setNode('huis', fmtW(f.H), tt('energie.nu_in_huis', 'nu in huis'), f.H > 5);
+    setNode('terug', fmtW(f.exp), f.exp > 5 ? tt('energie.naar_net', 'naar het net') : tt('energie.niets_terug', 'niets terug'), f.exp > 5);
+    const gNu = num(EN.gasNu), gD = num(EN.gas), wD = num(EN.water);
+    setNode('gas', gNu != null ? nfmt(gNu, 2) + ' m³/h' : '–', gD != null ? nfmt(gD, 2) + ' m³ ' + tt('energie.vandaag_kort', 'vandaag') : '', (gNu || 0) > 0.001);
+    setNode('water', wD != null ? Math.round(wD) + ' L' : '–', tt('energie.per_dag', 'per dag'), false);
+    // own share: sun and battery against what the house uses right now
+    const own = f.H > 5 ? Math.round(Math.min(1, (f.s2h + f.b2h)/f.H)*100) : (f.S0 > 5 ? 100 : 0);
+    dV.textContent = own + ' %'; dFill.style.width = own + '%';
+    const tot = Math.max(1, f.s2h + f.b2h + f.g2h);
+    bz.style.width = (f.s2h/tot*100) + '%'; ba.style.width = (f.b2h/tot*100) + '%'; bn.style.width = (f.g2h/tot*100) + '%'; bn.style.background = laser();
+    bV.textContent = (f.G > 5 ? '+' : f.G < -5 ? '−' : '') + fmtW(Math.abs(f.G));
+    bSub.textContent = f.G > 5 ? tt('energie.van_net', 'van het net') : f.G < -5 ? tt('energie.naar_net', 'naar het net') : tt('energie.in_balans', 'in balans');
+    wrap.setAttribute('aria-label', S.t('energie.zonnepanelen') + ' ' + fmtW(f.S0) + ', ' + S.t('energie.thuisaccu') + ' ' + N.accu.vt.textContent + ', ' + S.t('energie.net') + ' ' + N.net.vt.textContent + ', ' + tt('energie.verbruik_woning', 'Verbruik woning') + ' ' + fmtW(f.H));
+    if (!raf) raf = requestAnimationFrame(draw);
+  }};
 }
 /* ---- number tiles ---- */
 function tileCard(title, items, infoIds){
@@ -7573,6 +7684,7 @@ S.cars = () => CARS; S.carOpen = carOpen; S.carClose = carClose;
     try{ localStorage.setItem(KEY, JSON.stringify({id, data})); }catch(e){}
     return data;
   }
+  S.housePic = make;
   async function show(){
     if (busy || document.documentElement.classList.contains('lumen-lite')) return;
     const v = $('viewCctv'); if (!v || v.querySelector('.cctv-house')) return;

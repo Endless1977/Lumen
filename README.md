@@ -16,7 +16,7 @@ screen for your house: climate, lights, energy, media and cameras.
 | ![The example house as a hologram](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/3-huis.jpg) | ![Climate per room](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/2-klimaat.png) |
 | **Huis**: the included example house, per floor; tap a room for its status | **Bediening › Klimaat**: every thermostat and air conditioner |
 | ![Energy flow and today's totals](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/4-energie.png) | ![Energy history per month](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/5-historie.png) |
-| **Bediening › Energie**: live flow between solar, grid, battery, house, gas and water | **History**: tap any chart, page back per day, week, month or year |
+| **Bediening › Energie**: live flow from solar, battery and grid through your house to usage and export | **History**: tap any chart, page back per day, week, month or year |
 | ![CCTV with the garden guard](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/6-cctv.png) | ![Media](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/7-media.png) |
 | **CCTV**: all cameras live, garden guard on top | **Media**: radio, library and every speaker in Home Assistant |
 | ![Model, calibration and look](https://raw.githubusercontent.com/Endless1977/Lumen/main/docs/screenshots/8-weergave.jpg) | |
@@ -41,7 +41,8 @@ screen for your house: climate, lights, energy, media and cameras.
   charge port and sentry buttons. The tab appears by itself when Home Assistant has a car
   (see [The car](#the-car)).
 - **Bediening**: climate, lights per room, switches, and an **energy** page with a live flow
-  diagram (solar, grid, battery, gas, water), history per day, week, month and year, solar
+  diagram (solar, battery and grid on the left, your own house as a hologram in the middle, home usage
+  and export on the right, gas and water below, plus self-sufficiency and energy balance), history per day, week, month and year, solar
   forecast, costs and savings.
 - **Media**: radio (radio-browser.info), your Home Assistant media library and any media player
   (Sonos, Cast, Music Assistant, …); TVs with apps and a remote pad.
